@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { useRef, useState, type RefObject } from "react";
 import {
   animate,
   motion,
@@ -20,7 +20,6 @@ type Props = {
   task: Task;
   /** Saved free-move offset for this place; restored when the view remounts. */
   offset?: PlaceOffset;
-  onSill?: boolean;
   onHover?: (id: string | null) => void;
   onRelease?: (id: string) => void;
   /** Double-click removes the task entirely. */
@@ -29,11 +28,8 @@ type Props = {
   onReturn?: (id: string) => void;
   onMove?: (id: string, offset: PlaceOffset) => void;
   spotlight?: boolean;
-  /** Freshly created: start on the sill, then fall to this slot. */
-  arriving?: boolean;
-  /** Bright ring while dropping and briefly after landing. */
+  /** Brief glow right after the creature is created. */
   newborn?: boolean;
-  onLanded?: (id: string) => void;
   /** Stage element; drag stays inside the scene. */
   dragConstraintsRef?: RefObject<HTMLElement | null>;
   /** Fires only when near/far state changes for this creature. */
@@ -56,19 +52,6 @@ function nearWindow(node: HTMLElement | null): boolean {
     cy >= b.top - pad &&
     cy <= b.bottom + pad
   );
-}
-
-function sillOffset(body: HTMLElement): { x: number; y: number } {
-  const stage = body.closest(".stage");
-  const slot = body.closest(".slot");
-  if (!stage || !slot) return { x: 0, y: 0 };
-  const stageBox = stage.getBoundingClientRect();
-  const slotBox = slot.getBoundingClientRect();
-  const sillX = stageBox.left + stageBox.width * 0.475;
-  const sillY = stageBox.top + stageBox.height * 0.58;
-  const destX = slotBox.left + slotBox.width / 2;
-  const destY = slotBox.bottom;
-  return { x: sillX - destX, y: sillY - destY };
 }
 
 type HitBox = { left: number; right: number; top: number; bottom: number };
@@ -204,26 +187,19 @@ function nudgeClearOfUi(
 export default function Taskie({
   task,
   offset,
-  onSill,
   onHover,
   onRelease,
   onRemove,
   onReturn,
   onMove,
   spotlight,
-  arriving,
   newborn,
-  onLanded,
   dragConstraintsRef,
   onNearWindow,
 }: Props) {
   const outside = task.place === "outside";
   const bodyRef = useRef<HTMLDivElement>(null);
   const wasNear = useRef(false);
-  const onLandedRef = useRef(onLanded);
-  onLandedRef.current = onLanded;
-  const onMoveRef = useRef(onMove);
-  onMoveRef.current = onMove;
   const dragControls = useDragControls();
   const x = useMotionValue(offset?.x ?? 0);
   const y = useMotionValue(offset?.y ?? 0);
@@ -231,49 +207,9 @@ export default function Taskie({
   const [hovered, setHovered] = useState(false);
   const [showBright, setShowBright] = useState(false);
   const [exiting, setExiting] = useState(false);
-  const [dropping, setDropping] = useState(Boolean(arriving));
 
   // Free drag on the wall and outside; release-through-window still uses wall drag.
-  const canDrag = !exiting && !dropping;
-
-  useLayoutEffect(() => {
-    if (!arriving) return;
-    const body = bodyRef.current;
-    if (!body) return;
-
-    let cancelled = false;
-    setDropping(true);
-
-    const offset = sillOffset(body);
-    x.set(offset.x);
-    y.set(offset.y);
-
-    const ax = animate(x, 0, {
-      type: "spring",
-      stiffness: 280,
-      damping: 14,
-      mass: 1.15,
-    });
-    const ay = animate(y, 0, {
-      type: "spring",
-      stiffness: 280,
-      damping: 14,
-      mass: 1.15,
-    });
-
-    Promise.all([ax, ay]).then(() => {
-      if (cancelled) return;
-      setDropping(false);
-      onMoveRef.current?.(task.id, { x: 0, y: 0 });
-      onLandedRef.current?.(task.id);
-    });
-
-    return () => {
-      cancelled = true;
-      ax.stop();
-      ay.stop();
-    };
-  }, [arriving, task.id, x, y]);
+  const canDrag = !exiting;
 
   function reportNear(near: boolean) {
     if (near === wasNear.current) return;
@@ -301,10 +237,8 @@ export default function Taskie({
     <div
       className={[
         "taskie-wander",
-        onSill ? "on-sill" : "",
         dragging ? "dragging" : "",
         exiting ? "exiting" : "",
-        dropping ? "dropping" : "",
         spotlight ? "spotlight" : "",
         newborn ? "newborn" : "",
       ]

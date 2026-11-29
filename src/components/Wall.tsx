@@ -6,7 +6,7 @@ import type { Task } from "../types";
 import Taskie from "./Taskie";
 
 type Props = {
-  tasks: Task[]; // wall creatures only; new ones spawn on the sill then drop
+  tasks: Task[]; // wall creatures only; new ones spawn in a ground slot and roam
   offsets: Record<string, PlaceOffset>;
   onAdd: (name: string) => string;
   onRelease: (id: string) => void;
@@ -30,7 +30,6 @@ export default function Wall({
   const [windowHovered, setWindowHovered] = useState(false);
   const [nearWindow, setNearWindow] = useState(false);
   const [spotlightId, setSpotlightId] = useState<string | null>(null);
-  const [arrivingId, setArrivingId] = useState<string | null>(null);
   const [newbornId, setNewbornId] = useState<string | null>(null);
   const nearIds = useRef(new Set<string>());
   const slotByIdRef = useRef<Record<string, number>>({});
@@ -89,8 +88,10 @@ export default function Wall({
     const trimmed = name.trim();
     if (!trimmed) return;
     const id = onAdd(trimmed);
-    setArrivingId(id);
     setNewbornId(id);
+    window.setTimeout(() => {
+      setNewbornId((cur) => (cur === id ? null : cur));
+    }, 2800);
     setName("");
     if (nameBoxRef.current) {
       nameBoxRef.current.style.height = "auto";
@@ -112,13 +113,6 @@ export default function Wall({
     if (near) nearIds.current.add(id);
     else nearIds.current.delete(id);
     setNearWindow(nearIds.current.size > 0);
-  }
-
-  function handleLanded(id: string) {
-    setArrivingId((cur) => (cur === id ? null : cur));
-    window.setTimeout(() => {
-      setNewbornId((cur) => (cur === id ? null : cur));
-    }, 2800);
   }
 
   return (
@@ -155,9 +149,7 @@ export default function Wall({
             onRemove={onRemove}
             onMove={onMove}
             spotlight={task.id === spotlightId}
-            arriving={task.id === arrivingId}
             newborn={task.id === newbornId}
-            onLanded={handleLanded}
             dragConstraintsRef={stageRef}
             onNearWindow={(near) => handleNearWindow(task.id, near)}
           />

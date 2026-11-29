@@ -35,9 +35,8 @@ body { background: #000; display: grid; place-items: center; overflow: hidden; }
   white-space: nowrap;
 }
 
-/* Positions. Non-sill creatures wander slowly via .taskie-wander. */
+/* Positions. Creatures wander slowly via .taskie-wander. */
 .slot { position: absolute; width: 11%; transform: translate(-50%, -100%); }
-.slot-sill { left: 47.5%; top: 58%; }
 /* Keep resting spots below the name field / buttons. */
 .slot-0 { left: 16%; top: 90%; }
 .slot-1 { left: 28%; top: 95%; }
@@ -52,7 +51,7 @@ body { background: #000; display: grid; place-items: center; overflow: hidden; }
 .slot-out-2 { left: 60%; top: 82%; }
 .slot-out-3 { left: 80%; top: 92%; }
 
-.taskie-wander:not(.on-sill) {
+.taskie-wander {
   animation: wander 13s ease-in-out infinite alternate;
   will-change: transform;
 }
@@ -66,16 +65,14 @@ body { background: #000; display: grid; place-items: center; overflow: hidden; }
 .slot-7 .taskie-wander { animation-duration: 15s; animation-delay: -8s; }
 
 .taskie-wander.dragging,
-.taskie-wander.exiting,
-.taskie-wander.dropping {
+.taskie-wander.exiting {
   animation-play-state: paused;
   z-index: 5;
 }
 
 /* Lift the whole slot so a dragged taskie paints over every other taskie. */
 .slot:has(.dragging),
-.slot:has(.exiting),
-.slot:has(.dropping) {
+.slot:has(.exiting) {
   z-index: 20;
 }
 
