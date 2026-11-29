@@ -178,15 +178,25 @@ Build in this order:
 
 ## What to ask participants to do in usability studies
 
-Give these tasks in order. Say out loud that dated work and detailed info stay in their Google Calendar.
+USER SHOULD DO THIS (go through this list if user gets really stuck)
+- Add three long-term or easy-to-postpone tasks by name only (not homework, not dated work).
+- Find a place to start. If they stall, invite them to try the Random select button.
+- Let one creature out through the window.
+- Look outside and find the freed creature, then return to the wall.
+- Leave the other creatures on the wall. Facilitator presses M on one so moss appears if moss has not appeared yet. Ask how that looks and feels.
+- Let the mossy creature out. Note whether moss clearing on the way out reads as relief, guilt, or nothing much.
+- Ask whether the wall felt calm or empty with a handful of creatures. whether naming without date, duration, importance, effort, or category felt less overwhelming.
+- Ask whether letting a creature out felt like enough of a reward to help them start.
+- Ask whether moss felt like a nudge, like guilt, or like stress. If stress, note whether they would turn something like that off.
 
-1. Add three long-term or easy-to-postpone tasks by name only (not homework, not dated work).
-2. Find a place to start. If they stall, invite them to try the Random select button.
-3. Let one creature out through the window.
-4. Look outside and find the freed creature, then return to the wall.
-5. Leave the other creatures on the wall. Facilitator presses `M` on one so moss appears. Ask how that looks and feels.
-6. Let the mossy creature out. Note whether moss clearing on the way out reads as relief, guilt, or nothing much.
-7. Ask whether the wall felt calm or empty with a handful of creatures.
-8. Ask whether naming without date, duration, importance, effort, or category felt less overwhelming.
-9. Ask whether letting a creature out felt like enough of a reward to help them start.
-10. Ask whether moss felt like a nudge, like guilt, or like stress. If stress, note whether they would turn something like that off.
+SCRIPT:
+
+This is the Welcome screen of our app called Taskies. It is designed to help users keep track of longer-term todo items. I want you to be able to create, complete, and remove your todo items. As you navigate through each page, please note your observations. Is each action clear? Are you confused by anything?
+
+(after some time, moss should appear every 3 mins. if not, manually add moss to taskies).
+
+AFTER TASKS ARE COMPLETE:
+
+- Ask whether the wall felt calm or empty with a handful of creatures. Whether naming without date, duration, importance, effort, or category felt less overwhelming. 
+- Ask whether letting a creature out felt like enough of a reward to help them start. 
+- Ask whether moss felt like a nudge, like guilt, or like stress. If stress, note whether they would turn something like that off.

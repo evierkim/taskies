@@ -10,4 +10,6 @@ export type Task = {
   color: Color;
   place: Place;
   moss: Moss;
+  /** When this taskie last started sitting on the wall; moss grows from this. */
+  wallSince: number;
 };

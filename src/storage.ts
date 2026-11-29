@@ -1,8 +1,23 @@
-import type { Place, Task } from "./types";
+import type { Moss, Place, Task } from "./types";
 
 const KEY = "taskies.session";
 const WELCOME_KEY = "taskies.welcomed";
 const POS_KEY = "taskies.positions";
+
+/** One moss stage every 3 minutes on the wall. */
+export const MOSS_MS = 3 * 60 * 1000;
+
+export function mossForAge(wallSince: number, now = Date.now()): Moss {
+  return Math.min(3, Math.floor((now - wallSince) / MOSS_MS)) as Moss;
+}
+
+function normalizeTask(t: Task & { wallSince?: number }): Task {
+  const wallSince =
+    typeof t.wallSince === "number"
+      ? t.wallSince
+      : Date.now() - t.moss * MOSS_MS;
+  return { ...t, wallSince };
+}
 
 export type PlaceOffset = { x: number; y: number };
 
@@ -15,7 +30,9 @@ export type PositionMap = Record<
 export function loadTasks(): Task[] {
   try {
     const raw = localStorage.getItem(KEY);
-    return raw ? (JSON.parse(raw) as Task[]) : [];
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as Task[];
+    return parsed.map(normalizeTask);
   } catch {
     return [];
   }

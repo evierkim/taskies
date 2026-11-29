@@ -6,6 +6,8 @@ import {
   loadPositions,
   loadTasks,
   loadWelcomed,
+  mossForAge,
+  MOSS_MS,
   offsetFor,
   savePositions,
   saveTasks,
@@ -28,7 +30,29 @@ export default function App() {
   useEffect(() => saveTasks(tasks), [tasks]);
   useEffect(() => savePositions(positions), [positions]);
 
-  function begin() {
+  // Grow moss on wall taskies: stage 1 at 3 min, 2 at 6, 3 at 9.
+  useEffect(() => {
+    function syncMoss() {
+      const now = Date.now();
+      setTasks((prev) => {
+        let changed = false;
+        const next = prev.map((t) => {
+          if (t.place !== "wall") return t;
+          const moss = mossForAge(t.wallSince, now);
+          if (moss === t.moss) return t;
+          changed = true;
+          return { ...t, moss };
+        });
+        return changed ? next : prev;
+      });
+    }
+    syncMoss();
+    const id = window.setInterval(syncMoss, 15_000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  function finishWelcome(name: string) {
+    addTask(name);
     saveWelcomed();
     setShowWelcome(false);
   }
@@ -43,6 +67,7 @@ export default function App() {
         color: (prev.length % 3) as Color, // cycles 0, 1, 2
         place: "wall",
         moss: 0,
+        wallSince: Date.now(),
       },
     ]);
     return id;
@@ -56,7 +81,11 @@ export default function App() {
 
   function returnToWall(id: string) {
     setTasks((prev) =>
-      prev.map((t) => (t.id === id ? { ...t, place: "wall" } : t)),
+      prev.map((t) =>
+        t.id === id
+          ? { ...t, place: "wall", moss: 0, wallSince: Date.now() }
+          : t,
+      ),
     );
   }
 
@@ -78,11 +107,12 @@ export default function App() {
 
   function advanceMoss(id: string) {
     setTasks((prev) =>
-      prev.map((t) =>
-        t.id === id && t.place === "wall"
-          ? { ...t, moss: ((t.moss + 1) % 4) as Moss }
-          : t,
-      ),
+      prev.map((t) => {
+        if (t.id !== id || t.place !== "wall") return t;
+        const moss = ((t.moss + 1) % 4) as Moss;
+        // Keep auto-growth in sync so the next 3-min step lands correctly.
+        return { ...t, moss, wallSince: Date.now() - moss * MOSS_MS };
+      }),
     );
   }
 
@@ -98,7 +128,7 @@ export default function App() {
   }, []);
 
   if (showWelcome) {
-    return <Welcome onBegin={begin} />;
+    return <Welcome onFirstTask={finishWelcome} />;
   }
 
   if (view === "outside") {

@@ -343,20 +343,56 @@ export default function Taskie({
             onMove?.(task.id, { x: x.get(), y: y.get() });
           }}
         >
-          <img
-            className={`taskie-img ${outside || showBright ? `color-${task.color}` : ""}`}
-            src={outside || showBright ? BRIGHT[task.color] : black}
-            alt=""
-            draggable={false}
-            onDragStart={(e) => e.preventDefault()}
-            onPointerDown={(e) => {
-              if (!canDrag || e.button !== 0) return;
-              // Brave/Chrome otherwise start a native image drag and cancel Motion.
-              e.preventDefault();
-              dragControls.start(e);
-            }}
-          />
-          <Moss stage={showBright ? 0 : task.moss} />
+          {/* Filter on this wrap (not the clipped img) so the glow isn't cropped off-center.
+              Keep the popup/name outside so they don't shift the glow matte. */}
+          <div
+            className={[
+              "taskie-sprite",
+              spotlight ? "spotlight-glow" : "",
+              outside ? "outside" : "",
+            ]
+              .filter(Boolean)
+              .join(" ")}
+          >
+            <img
+              className={`taskie-img ${outside || showBright ? `color-${task.color}` : ""}`}
+              src={outside || showBright ? BRIGHT[task.color] : black}
+              alt=""
+              draggable={false}
+              onDragStart={(e) => e.preventDefault()}
+              onPointerDown={(e) => {
+                if (!canDrag || e.button !== 0) return;
+                // Brave/Chrome otherwise start a native image drag and cancel Motion.
+                e.preventDefault();
+                dragControls.start(e);
+              }}
+            />
+            <Moss stage={showBright ? 0 : task.moss} />
+            {/* Same anchor as return-hint: tucked above the fluff. */}
+            {spotlight && !dragging && (
+              <div className="complete-popup" aria-live="polite">
+                Complete this task!
+              </div>
+            )}
+            {/* Inside the sprite so it sits on the fluff; ::after bridges the hover gap. */}
+            {outside && onReturn && hovered && !dragging && (
+              <button
+                type="button"
+                className="return-hint"
+                onPointerDown={(e) => {
+                  // Keep the click; do not start a drag from the button.
+                  e.stopPropagation();
+                  e.preventDefault();
+                }}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onReturn(task.id);
+                }}
+              >
+                Move back to Wall
+              </button>
+            )}
+          </div>
           <span
             className="taskie-name"
             onPointerDown={(e) => {
@@ -367,29 +403,6 @@ export default function Taskie({
           >
             {task.name}
           </span>
-          {spotlight && !dragging && (
-            <div className="complete-popup" aria-live="polite">
-              Complete this task!
-            </div>
-          )}
-          {/* Inside the dragged body so the button follows free moves. */}
-          {outside && onReturn && hovered && !dragging && (
-            <button
-              type="button"
-              className="return-hint"
-              onPointerDown={(e) => {
-                // Keep the click; do not start a drag from the button.
-                e.stopPropagation();
-                e.preventDefault();
-              }}
-              onClick={(e) => {
-                e.stopPropagation();
-                onReturn(task.id);
-              }}
-            >
-              Move back to Wall
-            </button>
-          )}
         </motion.div>
       </motion.div>
     </div>

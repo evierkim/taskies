@@ -22,10 +22,11 @@ body { background: #000; display: grid; place-items: center; overflow: hidden; }
 .outdoor { background: linear-gradient(#8ec9f0 0 60%, #6fae5c 60% 100%); }
 
 /* The closed window on background-closed.png. */
+/* Below slots so a wandering taskie over the glass stays grabable. */
 .window-hit {
   position: absolute; left: 38.5%; top: 33%; width: 18%; height: 24%;
   background: none; border: 0; cursor: pointer;
-  z-index: 4;
+  z-index: 2;
 }
 .window-label {
   position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%);
@@ -37,7 +38,7 @@ body { background: #000; display: grid; place-items: center; overflow: hidden; }
 }
 
 /* Positions. Creatures wander slowly via .taskie-wander. */
-.slot { position: absolute; width: 11%; transform: translate(-50%, -100%); }
+.slot { position: absolute; width: 11%; transform: translate(-50%, -100%); z-index: 5; }
 /* Keep resting spots below the name field / buttons. */
 .slot-0 { left: 16%; top: 90%; }
 .slot-1 { left: 28%; top: 95%; }
@@ -78,9 +79,48 @@ body { background: #000; display: grid; place-items: center; overflow: hidden; }
   z-index: 20;
 }
 
-/* Random-select glow: follows the PNG silhouette, pulses so it reads clearly. */
-.taskie-wander.spotlight .taskie-img {
-  animation: spotlight-pulse 0.9s ease-in-out infinite;
+/*
+ * Art is 4:3 with fluff mass ~45%×43%. Square the viewport and pin object-position
+ * so the creature sits on center — then glow / popup / clip share one origin.
+ */
+.taskie-sprite {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+}
+.taskie-sprite .taskie-img {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+}
+/* Wall soot art sits high in the frame; bright outdoor art already fills it. */
+.taskie-sprite:not(.outside) .taskie-img {
+  transform: translate(5%, 7%);
+}
+.taskie-sprite .moss {
+  z-index: 2;
+}
+.taskie-sprite.spotlight-glow::before {
+  content: "";
+  position: absolute;
+  /* Hug the fluff perimeter (art is letterboxed inside the square). */
+  inset: 24%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffd97844 0%, #ffd97818 50%, transparent 72%);
+  box-shadow:
+    0 0 0 1.5px #fff8,
+    0 0 8px 2px #ffe08acc,
+    0 0 14px 5px #ffd97888;
+  pointer-events: none;
+  z-index: 0;
+  animation: spotlight-ring 0.9s ease-in-out infinite;
+}
+.taskie-sprite.spotlight-glow .taskie-img {
+  animation: spotlight-bright 0.9s ease-in-out infinite;
 }
 .taskie-wander.spotlight .taskie-name {
   color: #fffef6;
@@ -90,8 +130,9 @@ body { background: #000; display: grid; place-items: center; overflow: hidden; }
 .complete-popup {
   position: absolute;
   left: 50%;
-  bottom: calc(100% + 6px);
-  transform: translateX(-50%);
+  /* Match .return-hint distance above the fluff. */
+  top: 22%;
+  transform: translate(-50%, -100%);
   z-index: 7;
   width: max-content;
   max-width: 11rem;
@@ -108,8 +149,8 @@ body { background: #000; display: grid; place-items: center; overflow: hidden; }
   animation: complete-popup-in 0.25s ease-out;
 }
 @keyframes complete-popup-in {
-  from { opacity: 0; transform: translateX(-50%) translateY(6px); }
-  to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+  from { opacity: 0; transform: translate(-50%, calc(-100% + 6px)); }
+  to   { opacity: 1; transform: translate(-50%, -100%); }
 }
 
 .taskie-wander.newborn .taskie-img {
@@ -117,21 +158,23 @@ body { background: #000; display: grid; place-items: center; overflow: hidden; }
   transition: filter 0.45s ease;
 }
 
-@keyframes spotlight-pulse {
+@keyframes spotlight-ring {
   0%, 100% {
-    filter:
-      brightness(1.15)
-      drop-shadow(0 0 2px #fff)
-      drop-shadow(0 0 10px #ffe08a)
-      drop-shadow(0 0 18px #ffd978cc);
+    box-shadow:
+      0 0 0 1.5px #fff8,
+      0 0 8px 2px #ffe08acc,
+      0 0 14px 5px #ffd97888;
   }
   50% {
-    filter:
-      brightness(1.35)
-      drop-shadow(0 0 3px #fff)
-      drop-shadow(0 0 16px #ffe9a8)
-      drop-shadow(0 0 28px #ffd978);
+    box-shadow:
+      0 0 0 2px #fffc,
+      0 0 10px 3px #ffe9a8,
+      0 0 18px 7px #ffd978;
   }
+}
+@keyframes spotlight-bright {
+  0%, 100% { filter: brightness(1.1); }
+  50% { filter: brightness(1.28); }
 }
 
 /*
@@ -232,7 +275,7 @@ body { background: #000; display: grid; place-items: center; overflow: hidden; }
 .color-2 { filter: hue-rotate(120deg); } /* stand-in third color */
 
 .taskie-name {
-  position: absolute; left: 50%; top: 88%; transform: translateX(-50%);
+  position: absolute; left: 50%; top: 93%; transform: translateX(-50%);
   z-index: 2;
   width: max-content; max-width: 9rem;
   padding: 0.1rem 0.25rem;
@@ -246,11 +289,20 @@ body { background: #000; display: grid; place-items: center; overflow: hidden; }
   touch-action: none;
   user-select: none;
 }
+/* Bright outdoor art fills lower in the frame than wall soot; split the difference. */
+.taskie-sprite.outside ~ .taskie-name {
+  top: 96%;
+}
 
 .return-hint {
-  position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%);
+  position: absolute;
+  left: 50%;
+  /* Tuck against the top of the fluff. */
+  top: 22%;
+  transform: translate(-50%, -100%);
   z-index: 6;
-  width: max-content; max-width: 12rem;
+  width: max-content;
+  max-width: 12rem;
   padding: 6px 10px;
   border-radius: 8px;
   border: 1px solid #5a4a3a;
@@ -261,6 +313,17 @@ body { background: #000; display: grid; place-items: center; overflow: hidden; }
   cursor: pointer;
   white-space: nowrap;
   pointer-events: auto;
+}
+/* Invisible bridge so the pointer can reach the button without leaving hover. */
+.return-hint::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  transform: translateX(-50%);
+  width: 120%;
+  min-width: 4rem;
+  height: 0.75rem;
 }
 .return-hint:hover {
   background: #3a2f26;
@@ -280,8 +343,9 @@ body { background: #000; display: grid; place-items: center; overflow: hidden; }
   border-radius: 50% 50% 40% 40%;
 }
 
+/* 47.5% matches the window center (same as add-plus / welcome). */
 .wall-hints {
-  position: absolute; left: 50%; top: 3%; transform: translateX(-50%);
+  position: absolute; left: 47.5%; top: 3%; transform: translateX(-50%);
   z-index: 3;
   text-align: center;
   pointer-events: none;
@@ -309,49 +373,26 @@ body { background: #000; display: grid; place-items: center; overflow: hidden; }
   padding: 0;
   border: 0;
   background: transparent;
-  color: #fffef6;
   cursor: pointer;
-  display: grid;
-  place-items: center;
+  filter: drop-shadow(0 2px 8px #0006);
 }
-/* Glass fill shaped like a plus (two bars), not a square. */
-.add-plus::before,
-.add-plus::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  background: #2a221bf2;
-  border: 1px solid #8a7d7088;
-  border-radius: 0.4rem;
-  box-shadow: inset 0 1px 0 #ffffff28, 0 2px 8px #0006;
+.add-plus-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
 }
-.add-plus::before {
-  width: 100%;
-  height: 34%;
+.add-plus-glass {
+  fill: #2a221bf2;
+  stroke: #8a7d7088;
+  stroke-width: 1.5;
 }
-.add-plus::after {
-  width: 34%;
-  height: 100%;
-}
-.add-plus:hover::before,
-.add-plus:hover::after {
-  background: #3a2f26f5;
-  border-color: #a89a8888;
+.add-plus:hover .add-plus-glass {
+  fill: #3a2f26f5;
+  stroke: #a89a8888;
 }
 .add-plus-mark {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  /* Optical center: + glyphs sit a hair low on the em box. */
-  transform: translate(-50%, -54%);
-  z-index: 1;
-  font: 600 3.1rem/1 var(--name-font);
-  text-shadow: 0 1px 3px #0008;
-  pointer-events: none;
-  user-select: none;
+  fill: #fffef6;
 }
 .add {
   position: absolute; left: 47.5%; bottom: 3%; transform: translateX(-50%);
@@ -446,6 +487,61 @@ body { background: #000; display: grid; place-items: center; overflow: hidden; }
   cursor: pointer;
 }
 .welcome-begin:hover {
+  background: #3a2f26;
+}
+.welcome-add {
+  width: min(100%, 16rem);
+  margin: 0 auto;
+  text-align: left;
+}
+.welcome-add-label {
+  display: block;
+  margin: 0 0 0.45rem;
+  text-align: center;
+  color: #d9d0c4;
+  font: 500 0.78rem/1.35 var(--name-font);
+}
+.welcome-add-row {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+}
+.welcome-add textarea {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  min-height: 2rem;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid #5a4a3a;
+  background: #1a1612;
+  color: #eee;
+  font: 400 0.9rem/1.3 var(--name-font);
+  resize: none;
+  overflow: hidden;
+  field-sizing: content;
+}
+.welcome-add textarea::placeholder {
+  color: #8a7d70;
+}
+.welcome-add button {
+  width: 2rem;
+  flex: none;
+  border-radius: 6px;
+  border: 1px solid #5a4a3a;
+  background: #2a221b;
+  color: #eee;
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+.welcome-add button:disabled {
+  opacity: 0.35;
+  color: #7a7268;
+  background: #1a1612;
+  border-color: #3a322a;
+  cursor: not-allowed;
+}
+.welcome-add button:not(:disabled):hover {
   background: #3a2f26;
 }
 

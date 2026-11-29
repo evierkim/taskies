@@ -198,6 +198,9 @@ export default function Wall({
               <button type="submit" aria-label="Add task" disabled={!canAdd}>
                 +
               </button>
+              <button type="button" aria-label="Close" onClick={closeAdd}>
+                ×
+              </button>
             </div>
           </div>
         </form>
@@ -209,9 +212,15 @@ export default function Wall({
           aria-label="Add a task"
           title="Add a task"
         >
-          <span className="add-plus-mark" aria-hidden="true">
-            +
-          </span>
+          {/* One SVG path = one plus outline (no stacked rect borders). */}
+          <svg className="add-plus-svg" viewBox="0 0 100 100" aria-hidden="true">
+            <path
+              className="add-plus-glass"
+              d="M38 6h24a8 8 0 0 1 8 8v18h18a8 8 0 0 1 8 8v24a8 8 0 0 1-8 8H70v18a8 8 0 0 1-8 8H38a8 8 0 0 1-8-8V72H12a8 8 0 0 1-8-8V40a8 8 0 0 1 8-8h18V14a8 8 0 0 1 8-8z"
+            />
+            <rect className="add-plus-mark" x="46" y="26" width="8" height="48" rx="2" />
+            <rect className="add-plus-mark" x="26" y="46" width="48" height="8" rx="2" />
+          </svg>
         </button>
       )}
 
