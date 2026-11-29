@@ -27,6 +27,7 @@ export default function Wall({
   onLook,
 }: Props) {
   const [name, setName] = useState("");
+  const [adding, setAdding] = useState(false);
   const [windowHovered, setWindowHovered] = useState(false);
   const [nearWindow, setNearWindow] = useState(false);
   const [spotlightId, setSpotlightId] = useState<string | null>(null);
@@ -37,6 +38,11 @@ export default function Wall({
   const nameBoxRef = useRef<HTMLTextAreaElement>(null);
   const canAdd = name.trim().length > 0;
   const windowOpen = windowHovered || nearWindow;
+
+  useEffect(() => {
+    if (!adding) return;
+    nameBoxRef.current?.focus();
+  }, [adding]);
 
   // Stable unique ground slots: keep old ones when possible, fill the next free spot.
   const slotById: Record<string, number> = {};
@@ -83,6 +89,14 @@ export default function Wall({
     el.style.height = `${el.scrollHeight}px`;
   }
 
+  function closeAdd() {
+    setAdding(false);
+    setName("");
+    if (nameBoxRef.current) {
+      nameBoxRef.current.style.height = "auto";
+    }
+  }
+
   function submit(e: React.FormEvent) {
     e.preventDefault();
     const trimmed = name.trim();
@@ -92,10 +106,7 @@ export default function Wall({
     window.setTimeout(() => {
       setNewbornId((cur) => (cur === id ? null : cur));
     }, 2800);
-    setName("");
-    if (nameBoxRef.current) {
-      nameBoxRef.current.style.height = "auto";
-    }
+    closeAdd();
   }
 
   function onNameChange(e: React.ChangeEvent<HTMLTextAreaElement>) {
@@ -156,34 +167,53 @@ export default function Wall({
         </div>
       ))}
 
-      <form className="add" onSubmit={submit}>
-        <label className="add-label" htmlFor="task-name">
-          Type a task that you need to do
-        </label>
-        <div className="add-row">
-          <textarea
-            id="task-name"
-            ref={nameBoxRef}
-            value={name}
-            onChange={onNameChange}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) {
-                e.preventDefault();
-                e.currentTarget.form?.requestSubmit();
-              }
-            }}
-            maxLength={60}
-            rows={1}
-            placeholder="e.g. open a roth IRA"
-            aria-label="Task that you need to do"
-          />
-          <div className="add-actions">
-            <button type="submit" aria-label="Add task" disabled={!canAdd}>
-              +
-            </button>
+      {adding ? (
+        <form className="add" onSubmit={submit}>
+          <label className="add-label" htmlFor="task-name">
+            Type a task that you need to do
+          </label>
+          <div className="add-row">
+            <textarea
+              id="task-name"
+              ref={nameBoxRef}
+              value={name}
+              onChange={onNameChange}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") {
+                  e.preventDefault();
+                  closeAdd();
+                  return;
+                }
+                if (e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault();
+                  e.currentTarget.form?.requestSubmit();
+                }
+              }}
+              maxLength={60}
+              rows={1}
+              placeholder="e.g. open a roth IRA"
+              aria-label="Task that you need to do"
+            />
+            <div className="add-actions">
+              <button type="submit" aria-label="Add task" disabled={!canAdd}>
+                +
+              </button>
+            </div>
           </div>
-        </div>
-      </form>
+        </form>
+      ) : (
+        <button
+          type="button"
+          className="add-plus"
+          onClick={() => setAdding(true)}
+          aria-label="Add a task"
+          title="Add a task"
+        >
+          <span className="add-plus-mark" aria-hidden="true">
+            +
+          </span>
+        </button>
+      )}
 
       <button
         type="button"
