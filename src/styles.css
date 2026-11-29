@@ -15,6 +15,7 @@ body { background: #000; display: grid; place-items: center; overflow: hidden; }
   aspect-ratio: 3 / 2;
   background-size: 100% 100%;
   overflow: hidden;
+  container-type: size;
 }
 
 /* Stand-in outdoor scene. TODO: replace with the landscape drawing. */
@@ -52,17 +53,18 @@ body { background: #000; display: grid; place-items: center; overflow: hidden; }
 .slot-out-3 { left: 80%; top: 92%; }
 
 .taskie-wander {
-  animation: wander 13s ease-in-out infinite alternate;
+  animation: wander-0 108s ease-in-out infinite alternate;
   will-change: transform;
 }
-.slot-0 .taskie-wander { animation-duration: 15s; animation-delay: -3s; }
-.slot-1 .taskie-wander { animation-duration: 12s; animation-delay: -7s; }
-.slot-2 .taskie-wander { animation-duration: 14s; animation-delay: -1s; }
-.slot-3 .taskie-wander { animation-duration: 16s; animation-delay: -5s; }
-.slot-4 .taskie-wander { animation-duration: 13s; animation-delay: -4s; }
-.slot-5 .taskie-wander { animation-duration: 17s; animation-delay: -2s; }
-.slot-6 .taskie-wander { animation-duration: 14s; animation-delay: -6s; }
-.slot-7 .taskie-wander { animation-duration: 15s; animation-delay: -8s; }
+/* Per-slot paths stay inside the stage; durations are intentionally slow. */
+.slot-0 .taskie-wander { animation-name: wander-0; animation-duration: 113s; animation-delay: -12s; }
+.slot-1 .taskie-wander { animation-name: wander-1; animation-duration: 103s; animation-delay: -28s; }
+.slot-2 .taskie-wander { animation-name: wander-2; animation-duration: 115s; animation-delay: -6s; }
+.slot-3 .taskie-wander { animation-name: wander-3; animation-duration: 106s; animation-delay: -34s; }
+.slot-4 .taskie-wander { animation-name: wander-4; animation-duration: 101s; animation-delay: -18s; }
+.slot-5 .taskie-wander { animation-name: wander-5; animation-duration: 120s; animation-delay: -40s; }
+.slot-6 .taskie-wander { animation-name: wander-6; animation-duration: 110s; animation-delay: -22s; }
+.slot-7 .taskie-wander { animation-name: wander-7; animation-duration: 118s; animation-delay: -48s; }
 
 .taskie-wander.dragging,
 .taskie-wander.exiting {
@@ -132,12 +134,80 @@ body { background: #000; display: grid; place-items: center; overflow: hidden; }
   }
 }
 
-@keyframes wander {
+/*
+ * Distances are % of the stage (cqw/cqh), not the sprite.
+ * Each path is clamped for that slot so the creature stays on-screen.
+ * X keeps centers roughly in 10–90%; Y mostly moves up, never off the bottom.
+ */
+@keyframes wander-0 {
   0%   { transform: translate(0, 0); }
-  25%  { transform: translate(6%, -3%); }
-  50%  { transform: translate(-5%, 2%); }
-  75%  { transform: translate(4%, 3%); }
-  100% { transform: translate(-3%, -2%); }
+  20%  { transform: translate(35cqw, -30cqh); }
+  40%  { transform: translate(58cqw, -12cqh); }
+  60%  { transform: translate(22cqw, -42cqh); }
+  80%  { transform: translate(48cqw, -20cqh); }
+  100% { transform: translate(12cqw, -8cqh); }
+}
+@keyframes wander-1 {
+  0%   { transform: translate(0, 0); }
+  20%  { transform: translate(40cqw, -36cqh); }
+  40%  { transform: translate(-8cqw, -18cqh); }
+  60%  { transform: translate(50cqw, -28cqh); }
+  80%  { transform: translate(15cqw, -44cqh); }
+  100% { transform: translate(-12cqw, -10cqh); }
+}
+@keyframes wander-2 {
+  0%   { transform: translate(0, 0); }
+  20%  { transform: translate(-40cqw, -28cqh); }
+  40%  { transform: translate(-10cqw, -42cqh); }
+  60%  { transform: translate(-52cqw, -14cqh); }
+  80%  { transform: translate(-22cqw, -34cqh); }
+  100% { transform: translate(8cqw, -8cqh); }
+}
+@keyframes wander-3 {
+  0%   { transform: translate(0, 0); }
+  20%  { transform: translate(-45cqw, -32cqh); }
+  40%  { transform: translate(-18cqw, -14cqh); }
+  60%  { transform: translate(-60cqw, -40cqh); }
+  80%  { transform: translate(-28cqw, -22cqh); }
+  100% { transform: translate(-8cqw, -6cqh); }
+}
+@keyframes wander-4 {
+  0%   { transform: translate(0, 0); }
+  20%  { transform: translate(42cqw, -26cqh); }
+  40%  { transform: translate(18cqw, -40cqh); }
+  60%  { transform: translate(65cqw, -16cqh); }
+  80%  { transform: translate(30cqw, -34cqh); }
+  100% { transform: translate(8cqw, -8cqh); }
+}
+@keyframes wander-5 {
+  0%   { transform: translate(0, 0); }
+  20%  { transform: translate(-18cqw, -38cqh); }
+  40%  { transform: translate(40cqw, -14cqh); }
+  60%  { transform: translate(-8cqw, -44cqh); }
+  80%  { transform: translate(28cqw, -24cqh); }
+  100% { transform: translate(12cqw, -8cqh); }
+}
+@keyframes wander-6 {
+  0%   { transform: translate(0, 0); }
+  20%  { transform: translate(18cqw, -30cqh); }
+  40%  { transform: translate(-42cqw, -16cqh); }
+  60%  { transform: translate(-12cqw, -42cqh); }
+  80%  { transform: translate(-35cqw, -22cqh); }
+  100% { transform: translate(10cqw, -8cqh); }
+}
+@keyframes wander-7 {
+  0%   { transform: translate(0, 0); }
+  20%  { transform: translate(-48cqw, -28cqh); }
+  40%  { transform: translate(-20cqw, -40cqh); }
+  60%  { transform: translate(-68cqw, -14cqh); }
+  80%  { transform: translate(-32cqw, -34cqh); }
+  100% { transform: translate(-10cqw, -6cqh); }
+}
+
+/* Edge-redirect layer between wander and drag; no layout of its own. */
+.taskie-clamp {
+  position: relative;
+  width: 100%;
 }
 
 .taskie-body {

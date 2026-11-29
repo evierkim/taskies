@@ -1,4 +1,4 @@
-import { useRef, useState, type RefObject } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import {
   animate,
   motion,
@@ -97,6 +97,46 @@ function fitsInStage(box: HitBox, stageBox: DOMRect, pad: number): boolean {
     box.top >= stageBox.top + pad &&
     box.bottom <= stageBox.bottom - pad
   );
+}
+
+/** Thin inset from the stage edge; creatures are redirected when they cross it. */
+const STAGE_EDGE_PAD = 10;
+
+/**
+ * Keeps the creature inside the stage by setting a one-frame correction.
+ * Uses the raw (unclamped) box so the push does not accumulate over time.
+ */
+function redirectInsideStage(
+  body: HTMLElement,
+  clampX: MotionValue<number>,
+  clampY: MotionValue<number>,
+) {
+  const stage = body.closest(".stage");
+  if (!stage) return;
+
+  const stageBox = stage.getBoundingClientRect();
+  const hit = hitBoxForTaskie(body);
+  if (!hit) return;
+
+  const rawLeft = hit.left - clampX.get();
+  const rawRight = hit.right - clampX.get();
+  const rawTop = hit.top - clampY.get();
+  const rawBottom = hit.bottom - clampY.get();
+
+  const leftBound = stageBox.left + STAGE_EDGE_PAD;
+  const rightBound = stageBox.right - STAGE_EDGE_PAD;
+  const topBound = stageBox.top + STAGE_EDGE_PAD;
+  const bottomBound = stageBox.bottom - STAGE_EDGE_PAD;
+
+  let nextX = 0;
+  let nextY = 0;
+  if (rawLeft < leftBound) nextX = leftBound - rawLeft;
+  else if (rawRight > rightBound) nextX = rightBound - rawRight;
+  if (rawTop < topBound) nextY = topBound - rawTop;
+  else if (rawBottom > bottomBound) nextY = bottomBound - rawBottom;
+
+  if (nextX !== clampX.get()) clampX.set(nextX);
+  if (nextY !== clampY.get()) clampY.set(nextY);
 }
 
 /**
@@ -203,6 +243,9 @@ export default function Taskie({
   const dragControls = useDragControls();
   const x = useMotionValue(offset?.x ?? 0);
   const y = useMotionValue(offset?.y ?? 0);
+  // Ephemeral edge bounce; not saved. Keeps CSS wander from leaving the stage.
+  const clampX = useMotionValue(0);
+  const clampY = useMotionValue(0);
   const [dragging, setDragging] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [showBright, setShowBright] = useState(false);
@@ -210,6 +253,17 @@ export default function Taskie({
 
   // Free drag on the wall and outside; release-through-window still uses wall drag.
   const canDrag = !exiting;
+
+  useEffect(() => {
+    if (dragging || exiting) return;
+    let raf = 0;
+    const tick = () => {
+      if (bodyRef.current) redirectInsideStage(bodyRef.current, clampX, clampY);
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [dragging, exiting, clampX, clampY]);
 
   function reportNear(near: boolean) {
     if (near === wasNear.current) return;
@@ -253,83 +307,90 @@ export default function Taskie({
         onHover?.(null);
       }}
     >
-      {/* Drag only from the circle (sprite) or the name box, not the empty frame. */}
-      <motion.div
-        ref={bodyRef}
-        className="taskie-body"
-        style={{ x, y }}
-        drag={canDrag}
-        dragControls={dragControls}
-        dragListener={false}
-        dragConstraints={dragConstraintsRef}
-        dragMomentum={false}
-        dragElastic={0}
-        onDoubleClick={() => {
-          if (!canDrag || !onRemove) return;
-          onRemove(task.id);
-        }}
-        onDragStart={() => setDragging(true)}
-        onDrag={() => {
-          if (!outside && onRelease) reportNear(nearWindow(bodyRef.current));
-        }}
-        onDragEnd={async () => {
-          setDragging(false);
-          if (!outside && onRelease && nearWindow(bodyRef.current)) {
-            await finishThroughWindow();
-            return;
-          }
-          if (!outside) reportNear(false);
-          if (bodyRef.current) nudgeClearOfUi(bodyRef.current, x, y);
-          onMove?.(task.id, { x: x.get(), y: y.get() });
-        }}
-      >
-        <img
-          className={`taskie-img ${outside || showBright ? `color-${task.color}` : ""}`}
-          src={outside || showBright ? BRIGHT[task.color] : black}
-          alt=""
-          draggable={false}
-          onDragStart={(e) => e.preventDefault()}
-          onPointerDown={(e) => {
-            if (!canDrag || e.button !== 0) return;
-            // Brave/Chrome otherwise start a native image drag and cancel Motion.
-            e.preventDefault();
-            dragControls.start(e);
+      {/* Clamp layer redirects at the stage edge; drag offsets stay on the body. */}
+      <motion.div className="taskie-clamp" style={{ x: clampX, y: clampY }}>
+        {/* Drag only from the circle (sprite) or the name box, not the empty frame. */}
+        <motion.div
+          ref={bodyRef}
+          className="taskie-body"
+          style={{ x, y }}
+          drag={canDrag}
+          dragControls={dragControls}
+          dragListener={false}
+          dragConstraints={dragConstraintsRef}
+          dragMomentum={false}
+          dragElastic={0}
+          onDoubleClick={() => {
+            if (!canDrag || !onRemove) return;
+            onRemove(task.id);
           }}
-        />
-        <Moss stage={showBright ? 0 : task.moss} />
-        <span
-          className="taskie-name"
-          onPointerDown={(e) => {
-            if (!canDrag || e.button !== 0) return;
-            e.preventDefault();
-            dragControls.start(e);
+          onDragStart={() => {
+            clampX.set(0);
+            clampY.set(0);
+            setDragging(true);
+          }}
+          onDrag={() => {
+            if (!outside && onRelease) reportNear(nearWindow(bodyRef.current));
+          }}
+          onDragEnd={async () => {
+            setDragging(false);
+            if (!outside && onRelease && nearWindow(bodyRef.current)) {
+              await finishThroughWindow();
+              return;
+            }
+            if (!outside) reportNear(false);
+            if (bodyRef.current) nudgeClearOfUi(bodyRef.current, x, y);
+            onMove?.(task.id, { x: x.get(), y: y.get() });
           }}
         >
-          {task.name}
-        </span>
-        {spotlight && !dragging && (
-          <div className="complete-popup" aria-live="polite">
-            Complete this task!
-          </div>
-        )}
-        {/* Inside the dragged body so the button follows free moves. */}
-        {outside && onReturn && hovered && !dragging && (
-          <button
-            type="button"
-            className="return-hint"
+          <img
+            className={`taskie-img ${outside || showBright ? `color-${task.color}` : ""}`}
+            src={outside || showBright ? BRIGHT[task.color] : black}
+            alt=""
+            draggable={false}
+            onDragStart={(e) => e.preventDefault()}
             onPointerDown={(e) => {
-              // Keep the click; do not start a drag from the button.
-              e.stopPropagation();
+              if (!canDrag || e.button !== 0) return;
+              // Brave/Chrome otherwise start a native image drag and cancel Motion.
               e.preventDefault();
+              dragControls.start(e);
             }}
-            onClick={(e) => {
-              e.stopPropagation();
-              onReturn(task.id);
+          />
+          <Moss stage={showBright ? 0 : task.moss} />
+          <span
+            className="taskie-name"
+            onPointerDown={(e) => {
+              if (!canDrag || e.button !== 0) return;
+              e.preventDefault();
+              dragControls.start(e);
             }}
           >
-            Move back to Wall
-          </button>
-        )}
+            {task.name}
+          </span>
+          {spotlight && !dragging && (
+            <div className="complete-popup" aria-live="polite">
+              Complete this task!
+            </div>
+          )}
+          {/* Inside the dragged body so the button follows free moves. */}
+          {outside && onReturn && hovered && !dragging && (
+            <button
+              type="button"
+              className="return-hint"
+              onPointerDown={(e) => {
+                // Keep the click; do not start a drag from the button.
+                e.stopPropagation();
+                e.preventDefault();
+              }}
+              onClick={(e) => {
+                e.stopPropagation();
+                onReturn(task.id);
+              }}
+            >
+              Move back to Wall
+            </button>
+          )}
+        </motion.div>
       </motion.div>
     </div>
   );
