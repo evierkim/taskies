@@ -24,6 +24,7 @@ export default function App() {
   const [positions, setPositions] = useState<PositionMap>(loadPositions);
   const [view, setView] = useState<View>("wall");
   const [showWelcome, setShowWelcome] = useState(() => !loadWelcomed());
+  const [startAdding, setStartAdding] = useState(false);
   // The wall creature the pointer is over; the facilitator's M key acts on it.
   const hoveredId = useRef<string | null>(null);
 
@@ -51,9 +52,9 @@ export default function App() {
     return () => window.clearInterval(id);
   }, []);
 
-  function finishWelcome(name: string) {
-    addTask(name);
+  function begin() {
     saveWelcomed();
+    setStartAdding(true);
     setShowWelcome(false);
   }
 
@@ -128,7 +129,7 @@ export default function App() {
   }, []);
 
   if (showWelcome) {
-    return <Welcome onFirstTask={finishWelcome} />;
+    return <Welcome onBegin={begin} />;
   }
 
   if (view === "outside") {
@@ -162,6 +163,8 @@ export default function App() {
       onMove={(id, offset) => saveOffset(id, "wall", offset)}
       onHover={(id) => (hoveredId.current = id)}
       onLook={() => setView("outside")}
+      startAdding={startAdding}
+      onAddClosed={() => setStartAdding(false)}
     />
   );
 }

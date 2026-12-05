@@ -14,6 +14,9 @@ type Props = {
   onMove: (id: string, offset: PlaceOffset) => void;
   onHover: (id: string | null) => void;
   onLook: () => void;
+  /** Open the bottom name field on first paint, same place as later adds. */
+  startAdding?: boolean;
+  onAddClosed?: () => void;
 };
 
 export default function Wall({
@@ -25,9 +28,11 @@ export default function Wall({
   onMove,
   onHover,
   onLook,
+  startAdding = false,
+  onAddClosed,
 }: Props) {
   const [name, setName] = useState("");
-  const [adding, setAdding] = useState(false);
+  const [adding, setAdding] = useState(startAdding);
   const [windowHovered, setWindowHovered] = useState(false);
   const [nearWindow, setNearWindow] = useState(false);
   const [spotlightId, setSpotlightId] = useState<string | null>(null);
@@ -95,6 +100,7 @@ export default function Wall({
     if (nameBoxRef.current) {
       nameBoxRef.current.style.height = "auto";
     }
+    onAddClosed?.();
   }
 
   function submit(e: React.FormEvent) {
