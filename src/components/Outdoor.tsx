@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import outside from "../assets/outside.png";
 import type { PlaceOffset } from "../storage";
 import type { Task } from "../types";
 import Taskie from "./Taskie";
@@ -12,7 +13,6 @@ type Props = {
   onMove: (id: string, offset: PlaceOffset) => void;
 };
 
-// TODO: swap the gradient for the outdoor landscape drawing.
 export default function Outdoor({
   tasks,
   offsets,
@@ -46,7 +46,11 @@ export default function Outdoor({
   }
 
   return (
-    <div ref={stageRef} className="stage outdoor">
+    <div
+      ref={stageRef}
+      className="stage outdoor"
+      style={{ backgroundImage: `url(${outside})` }}
+    >
       <div className="outdoor-hints">
         <p className="outdoor-hint">Welcome to the outside!</p>
         <p className="outdoor-hint-sub">Double-click a taskie and confirm to remove it</p>

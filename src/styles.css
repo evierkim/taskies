@@ -18,8 +18,13 @@ body { background: #000; display: grid; place-items: center; overflow: hidden; }
   container-type: size;
 }
 
-/* Stand-in outdoor scene. TODO: replace with the landscape drawing. */
-.outdoor { background: linear-gradient(#8ec9f0 0 60%, #6fae5c 60% 100%); }
+/* Wider than the 3:2 stage, so cover crops the sides instead of stretching. */
+.outdoor {
+  background-color: #2f6a28;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
 
 /* The closed window on background-closed.png. */
 /* Below slots so a wandering taskie over the glass stays grabable. */
@@ -293,6 +298,9 @@ body { background: #000; display: grid; place-items: center; overflow: hidden; }
 /* Bright outdoor art fills lower in the frame than wall soot; split the difference. */
 .taskie-sprite.outside ~ .taskie-name {
   top: 96%;
+  color: #0c140c;
+  font-size: 1.125rem;
+  text-shadow: 0 1px 2px #ffffffcc;
 }
 
 .return-hint {
@@ -553,15 +561,15 @@ body { background: #000; display: grid; place-items: center; overflow: hidden; }
 }
 .outdoor-hint {
   margin: 0;
-  color: #1a2a1a;
-  font: 600 1rem/1.35 var(--name-font);
-  text-shadow: 0 1px 2px #fff8;
+  color: #0a120c;
+  font: 700 1.25rem/1.35 var(--name-font);
+  text-shadow: 0 1px 2px #ffffffaa;
 }
 .outdoor-hint-sub {
   margin: 0.35rem 0 0;
-  color: #2a3a2a;
-  font: 400 1rem/1.35 var(--name-font);
-  text-shadow: 0 1px 2px #fff8;
+  color: #101810;
+  font: 600 1.125rem/1.35 var(--name-font);
+  text-shadow: 0 1px 2px #ffffffaa;
 }
 
 .latch {
@@ -569,5 +577,6 @@ body { background: #000; display: grid; place-items: center; overflow: hidden; }
   min-height: 44px;
   padding: 0.6rem 1rem;
   border-radius: 6px; border: 1px solid #0006; background: #fff8; cursor: pointer;
-  font: 600 1rem/1.2 var(--name-font);
+  color: #0c140c;
+  font: 700 1.125rem/1.2 var(--name-font);
 }
