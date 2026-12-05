@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useId, useRef, useState, type RefObject } from "react";
+import { createPortal } from "react-dom";
 import {
   animate,
   motion,
@@ -383,6 +384,9 @@ export default function Taskie({
   const [hovered, setHovered] = useState(false);
   const [showBright, setShowBright] = useState(false);
   const [exiting, setExiting] = useState(false);
+  const [confirmingRemove, setConfirmingRemove] = useState(false);
+  const keepRef = useRef<HTMLButtonElement>(null);
+  const removeTitleId = useId();
   heldRef.current = dragging || exiting;
 
   // Free drag on the wall and outside; release-through-window still uses wall drag.
@@ -400,6 +404,16 @@ export default function Taskie({
     registerSeparation(entry);
     return () => unregisterSeparation(entry);
   }, [sepX, sepY]);
+
+  useEffect(() => {
+    if (!confirmingRemove) return;
+    keepRef.current?.focus();
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") setConfirmingRemove(false);
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [confirmingRemove]);
 
   useEffect(() => {
     if (dragging || exiting) return;
@@ -435,6 +449,7 @@ export default function Taskie({
   }
 
   return (
+    <>
     <div
       className={[
         "taskie-wander",
@@ -469,10 +484,11 @@ export default function Taskie({
           dragMomentum={false}
           dragElastic={0}
           onDoubleClick={() => {
-            if (!canDrag || !onRemove) return;
-            onRemove(task.id);
+            if (!canDrag || !onRemove || dragging) return;
+            setConfirmingRemove(true);
           }}
           onDragStart={() => {
+            setConfirmingRemove(false);
             heldRef.current = true;
             // Fold the nudges into the drag offset so the creature doesn't jump.
             x.set(x.get() + clampX.get() + sepX.get());
@@ -561,5 +577,42 @@ export default function Taskie({
         </motion.div>
       </motion.div>
     </div>
+    {confirmingRemove &&
+      createPortal(
+        <div
+          className="remove-confirm-backdrop"
+          onClick={() => setConfirmingRemove(false)}
+        >
+          <div
+            className="remove-confirm"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={removeTitleId}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <p id={removeTitleId} className="remove-confirm-title">
+              Remove this taskie?
+            </p>
+            <p className="remove-confirm-name">{task.name}</p>
+            <div className="remove-confirm-actions">
+              <button
+                type="button"
+                onClick={() => onRemove?.(task.id)}
+              >
+                Remove
+              </button>
+              <button
+                ref={keepRef}
+                type="button"
+                onClick={() => setConfirmingRemove(false)}
+              >
+                Keep
+              </button>
+            </div>
+          </div>
+        </div>,
+        document.body,
+      )}
+    </>
   );
 }

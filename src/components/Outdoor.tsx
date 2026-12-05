@@ -49,7 +49,7 @@ export default function Outdoor({
     <div ref={stageRef} className="stage outdoor">
       <div className="outdoor-hints">
         <p className="outdoor-hint">Welcome to the outside!</p>
-        <p className="outdoor-hint-sub">Double click a taskie to remove it</p>
+        <p className="outdoor-hint-sub">Double-click a taskie and confirm to remove it</p>
       </div>
       {tasks.map((task) => (
         <div key={task.id} className={`slot slot-out-${slotById[task.id] % 4}`}>

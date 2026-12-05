@@ -136,7 +136,7 @@ export default function Wall({
         <p className="wall-hint">
           Drag a taskie to the window when you have completed its task!
         </p>
-        <p className="wall-hint-sub">Double click a taskie to remove it</p>
+        <p className="wall-hint-sub">Double-click a taskie and confirm to remove it</p>
       </div>
 
       {/* Opens on hover or when a creature is dragged near; click looks outside. */}

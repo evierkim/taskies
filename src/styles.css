@@ -333,6 +333,57 @@ body { background: #000; display: grid; place-items: center; overflow: hidden; }
   background: #1a1612;
 }
 
+.remove-confirm-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: #0008;
+}
+.remove-confirm {
+  width: min(24rem, calc(100vw - 2rem));
+  padding: 1.5rem 1.5rem 1.25rem;
+  border-radius: 12px;
+  border: 1px solid #5a4a3a;
+  background: #2a221b;
+  color: #f2ebe3;
+  text-align: center;
+  box-shadow: 0 8px 28px #000a;
+}
+.remove-confirm-title {
+  margin: 0;
+  font: 600 1.25rem/1.3 var(--name-font);
+}
+.remove-confirm-name {
+  margin: 0.75rem 0 1.25rem;
+  font: 700 1.5rem/1.3 var(--name-font);
+  overflow-wrap: anywhere;
+}
+.remove-confirm-actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+}
+.remove-confirm button {
+  min-width: 7rem;
+  min-height: 44px;
+  padding: 0.6rem 1.25rem;
+  border-radius: 8px;
+  border: 1px solid #5a4a3a;
+  background: #1a1612;
+  color: #f2ebe3;
+  font: 600 1.125rem/1.2 var(--name-font);
+  cursor: pointer;
+}
+.remove-confirm button:hover {
+  background: #3a2f26;
+}
+.remove-confirm button:focus-visible {
+  outline: 3px solid #ffe08a;
+  outline-offset: 2px;
+}
+
 /* Stand-in moss. TODO: replace with drawings. Name stays above (z-index). */
 .moss { position: absolute; inset: 0; z-index: 1; border-radius: 50%; pointer-events: none; }
 .moss-1 { background: radial-gradient(circle at 30% 30%, #5a7d3a 0 4%, transparent 5%); }
