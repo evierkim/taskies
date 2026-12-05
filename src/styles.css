@@ -31,7 +31,7 @@ body { background: #000; display: grid; place-items: center; overflow: hidden; }
 .window-label {
   position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%);
   color: #f2ebe3;
-  font: 600 0.9rem/1.2 var(--name-font);
+  font: 600 1rem/1.2 var(--name-font);
   text-shadow: 0 1px 4px #000c;
   pointer-events: none;
   white-space: nowrap;
@@ -135,13 +135,13 @@ body { background: #000; display: grid; place-items: center; overflow: hidden; }
   transform: translate(-50%, -100%);
   z-index: 7;
   width: max-content;
-  max-width: 11rem;
-  padding: 6px 10px;
+  max-width: 14rem;
+  padding: 0.5rem 0.75rem;
   border-radius: 8px;
   background: #2a221bf2;
   border: 1px solid #ffe08a88;
   color: #fff6dc;
-  font: 600 0.78rem/1.25 var(--name-font);
+  font: 600 1rem/1.25 var(--name-font);
   text-align: center;
   box-shadow: 0 0 12px #ffd97866;
   pointer-events: none;
@@ -278,13 +278,13 @@ body { background: #000; display: grid; place-items: center; overflow: hidden; }
 .taskie-name {
   position: absolute; left: 50%; top: 93%; transform: translateX(-50%);
   z-index: 2;
-  width: max-content; max-width: 9rem;
-  padding: 0.1rem 0.25rem;
+  width: max-content; max-width: 11rem;
+  padding: 0.15rem 0.3rem;
   text-align: center;
   white-space: normal;
   overflow-wrap: anywhere;
   word-break: break-word;
-  color: #fff; font: 600 0.85rem/1.15 var(--name-font); text-shadow: 0 1px 3px #000;
+  color: #fff; font: 600 1rem/1.2 var(--name-font); text-shadow: 0 1px 3px #000;
   pointer-events: auto;
   cursor: grab;
   touch-action: none;
@@ -303,13 +303,14 @@ body { background: #000; display: grid; place-items: center; overflow: hidden; }
   transform: translate(-50%, -100%);
   z-index: 6;
   width: max-content;
-  max-width: 12rem;
-  padding: 6px 10px;
+  max-width: 16rem;
+  min-height: 44px;
+  padding: 0.6rem 0.9rem;
   border-radius: 8px;
   border: 1px solid #5a4a3a;
   background: #2a221b;
   color: #f2ebe3;
-  font: 600 0.75rem/1.2 var(--name-font);
+  font: 600 1rem/1.2 var(--name-font);
   box-shadow: 0 2px 8px #0006;
   cursor: pointer;
   white-space: nowrap;
@@ -399,21 +400,20 @@ body { background: #000; display: grid; place-items: center; overflow: hidden; }
 .wall-hints {
   position: absolute; left: 47.5%; top: 3%; transform: translateX(-50%);
   z-index: 3;
+  width: min(36rem, 92%);
   text-align: center;
   pointer-events: none;
 }
 .wall-hint {
   margin: 0;
-  white-space: nowrap;
   color: #f2ebe3;
-  font: 500 0.9rem/1.35 var(--name-font);
+  font: 500 1rem/1.35 var(--name-font);
   text-shadow: 0 1px 4px #000c;
 }
 .wall-hint-sub {
-  margin: 0.2rem 0 0;
-  white-space: nowrap;
+  margin: 0.35rem 0 0;
   color: #d9d0c4;
-  font: 400 0.72rem/1.3 var(--name-font);
+  font: 400 1rem/1.35 var(--name-font);
   text-shadow: 0 1px 3px #000c;
 }
 
@@ -421,7 +421,7 @@ body { background: #000; display: grid; place-items: center; overflow: hidden; }
 .add-plus {
   position: absolute; left: 47.5%; bottom: 2.5%; transform: translateX(-50%);
   z-index: 30;
-  width: 3.8rem; height: 3.8rem;
+  width: 5.5rem; height: 5.5rem;
   padding: 0;
   border: 0;
   background: transparent;
@@ -452,20 +452,20 @@ body { background: #000; display: grid; place-items: center; overflow: hidden; }
 }
 .add-label {
   position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%);
-  width: max-content; max-width: 16rem;
+  width: max-content; max-width: 22rem;
   text-align: center;
   color: #f2ebe3;
-  font: 500 0.78rem/1.35 var(--name-font);
+  font: 500 1rem/1.35 var(--name-font);
   text-shadow: 0 1px 3px #000c;
 }
 .add-row {
   position: relative;
-  width: 12rem;
+  width: 16rem;
 }
 .add textarea {
-  display: block; width: 100%; min-height: 2rem; padding: 4px 8px; border-radius: 6px;
+  display: block; width: 100%; min-height: 44px; padding: 0.55rem 0.75rem; border-radius: 6px;
   border: 1px solid #5a4a3a; background: #1a1612; color: #eee;
-  font: 400 0.9rem/1.3 var(--name-font);
+  font: 400 1rem/1.35 var(--name-font);
   resize: none; overflow: hidden;
   field-sizing: content;
 }
@@ -475,8 +475,8 @@ body { background: #000; display: grid; place-items: center; overflow: hidden; }
 }
 .add textarea::placeholder { color: #8a7d70; }
 .add button {
-  width: 2rem; border-radius: 6px; border: 1px solid #5a4a3a;
-  background: #2a221b; color: #eee; font-size: 1.2rem; cursor: pointer;
+  width: 44px; height: 44px; border-radius: 6px; border: 1px solid #5a4a3a;
+  background: #2a221b; color: #eee; font-size: 1.25rem; cursor: pointer;
 }
 .add button:disabled,
 .pick-random:disabled {
@@ -489,12 +489,13 @@ body { background: #000; display: grid; place-items: center; overflow: hidden; }
 .pick-random {
   position: absolute; left: 2%; bottom: 3%;
   z-index: 30;
-  padding: 6px 12px;
+  min-height: 44px;
+  padding: 0.6rem 1rem;
   border-radius: 6px;
   border: 1px solid #5a4a3a;
   background: #2a221b;
   color: #f2ebe3;
-  font: 600 0.8rem/1.2 var(--name-font);
+  font: 600 1rem/1.2 var(--name-font);
   cursor: pointer;
 }
 .pick-random:hover:not(:disabled) {
@@ -527,15 +528,16 @@ body { background: #000; display: grid; place-items: center; overflow: hidden; }
 .welcome-copy {
   margin: 0 0 1.2rem;
   color: #d9d0c4;
-  font: 400 0.95rem/1.45 var(--name-font);
+  font: 400 1rem/1.45 var(--name-font);
 }
 .welcome-begin {
-  padding: 0.45rem 1.4rem;
+  min-height: 44px;
+  padding: 0.65rem 1.4rem;
   border-radius: 6px;
   border: 1px solid #5a4a3a;
   background: #2a221b;
   color: #f2ebe3;
-  font: 600 0.95rem var(--name-font);
+  font: 600 1rem/1.2 var(--name-font);
   cursor: pointer;
 }
 .welcome-begin:hover {
@@ -551,7 +553,7 @@ body { background: #000; display: grid; place-items: center; overflow: hidden; }
   margin: 0 0 0.45rem;
   text-align: center;
   color: #d9d0c4;
-  font: 500 0.78rem/1.35 var(--name-font);
+  font: 500 1rem/1.35 var(--name-font);
 }
 .welcome-add-row {
   display: flex;
@@ -562,13 +564,13 @@ body { background: #000; display: grid; place-items: center; overflow: hidden; }
   display: block;
   flex: 1;
   min-width: 0;
-  min-height: 2rem;
-  padding: 4px 8px;
+  min-height: 44px;
+  padding: 0.55rem 0.75rem;
   border-radius: 6px;
   border: 1px solid #5a4a3a;
   background: #1a1612;
   color: #eee;
-  font: 400 0.9rem/1.3 var(--name-font);
+  font: 400 1rem/1.35 var(--name-font);
   resize: none;
   overflow: hidden;
   field-sizing: content;
@@ -577,13 +579,14 @@ body { background: #000; display: grid; place-items: center; overflow: hidden; }
   color: #8a7d70;
 }
 .welcome-add button {
-  width: 2rem;
+  width: 44px;
+  height: 44px;
   flex: none;
   border-radius: 6px;
   border: 1px solid #5a4a3a;
   background: #2a221b;
   color: #eee;
-  font-size: 1.2rem;
+  font-size: 1.25rem;
   cursor: pointer;
 }
 .welcome-add button:disabled {
@@ -600,25 +603,27 @@ body { background: #000; display: grid; place-items: center; overflow: hidden; }
 .outdoor-hints {
   position: absolute; left: 50%; top: 3%; transform: translateX(-50%);
   z-index: 3;
+  width: min(36rem, 92%);
   text-align: center;
   pointer-events: none;
 }
 .outdoor-hint {
   margin: 0;
-  white-space: nowrap;
   color: #1a2a1a;
   font: 600 1rem/1.35 var(--name-font);
   text-shadow: 0 1px 2px #fff8;
 }
 .outdoor-hint-sub {
-  margin: 0.2rem 0 0;
-  white-space: nowrap;
+  margin: 0.35rem 0 0;
   color: #2a3a2a;
-  font: 400 0.72rem/1.3 var(--name-font);
+  font: 400 1rem/1.35 var(--name-font);
   text-shadow: 0 1px 2px #fff8;
 }
 
 .latch {
-  position: absolute; left: 2%; top: 3%; padding: 4px 12px;
+  position: absolute; left: 2%; top: 3%;
+  min-height: 44px;
+  padding: 0.6rem 1rem;
   border-radius: 6px; border: 1px solid #0006; background: #fff8; cursor: pointer;
+  font: 600 1rem/1.2 var(--name-font);
 }
