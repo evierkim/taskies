@@ -248,7 +248,8 @@ body { background: #000; display: grid; place-items: center; overflow: hidden; }
 }
 
 /* Edge-redirect layer between wander and drag; no layout of its own. */
-.taskie-clamp {
+.taskie-clamp,
+.taskie-sep {
   position: relative;
   width: 100%;
 }

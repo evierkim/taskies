@@ -102,6 +102,135 @@ function fitsInStage(box: HitBox, stageBox: DOMRect, pad: number): boolean {
 /** Thin inset from the stage edge; creatures are redirected when they cross it. */
 const STAGE_EDGE_PAD = 10;
 
+/** Gentle slide apart so names don't sit on each other. Pixels per frame. */
+const SEP_PAD = 8;
+const SEP_STEP = 0.5;
+const SEP_DECAY = 0.1;
+
+type SepEntry = {
+  el: HTMLElement;
+  sepX: MotionValue<number>;
+  sepY: MotionValue<number>;
+  held: () => boolean;
+};
+
+const sepEntries = new Set<SepEntry>();
+let sepRaf = 0;
+
+function overlapAmount(a: HitBox, b: HitBox, pad: number) {
+  return {
+    ix: Math.min(a.right, b.right) - Math.max(a.left, b.left) + pad,
+    iy: Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) + pad,
+  };
+}
+
+function tickSeparation() {
+  if (sepEntries.size === 0) {
+    sepRaf = 0;
+    return;
+  }
+  const measured = [...sepEntries]
+    .filter((e) => e.el.isConnected)
+    .map((e) => ({ e, box: hitBoxForTaskie(e.el) }))
+    .filter((m): m is { e: SepEntry; box: HitBox } => m.box !== null);
+
+  const push = measured.map(() => ({ x: 0, y: 0 }));
+  const rawOverlap = measured.map(() => false);
+
+  for (let i = 0; i < measured.length; i++) {
+    for (let j = i + 1; j < measured.length; j++) {
+      const a = measured[i];
+      const b = measured[j];
+      const vis = overlapAmount(a.box, b.box, SEP_PAD);
+      const raw = overlapAmount(
+        {
+          left: a.box.left - a.e.sepX.get(),
+          right: a.box.right - a.e.sepX.get(),
+          top: a.box.top - a.e.sepY.get(),
+          bottom: a.box.bottom - a.e.sepY.get(),
+        },
+        {
+          left: b.box.left - b.e.sepX.get(),
+          right: b.box.right - b.e.sepX.get(),
+          top: b.box.top - b.e.sepY.get(),
+          bottom: b.box.bottom - b.e.sepY.get(),
+        },
+        SEP_PAD,
+      );
+      if (raw.ix > 0 && raw.iy > 0) {
+        rawOverlap[i] = true;
+        rawOverlap[j] = true;
+      }
+      if (vis.ix <= 0 || vis.iy <= 0) continue;
+
+      const step = Math.min(SEP_STEP, Math.min(vis.ix, vis.iy) * 0.2);
+      const acx = (a.box.left + a.box.right) / 2;
+      const bcx = (b.box.left + b.box.right) / 2;
+      const acy = (a.box.top + a.box.bottom) / 2;
+      const bcy = (b.box.top + b.box.bottom) / 2;
+      let sx = 0;
+      let sy = 0;
+      if (vis.ix <= vis.iy) {
+        const sign = acx === bcx ? 1 : acx > bcx ? 1 : -1;
+        sx = sign * step;
+      } else {
+        const sign = acy === bcy ? -1 : acy > bcy ? 1 : -1;
+        sy = sign * step;
+      }
+      if (!a.e.held()) {
+        push[i].x += sx;
+        push[i].y += sy;
+      }
+      if (!b.e.held()) {
+        push[j].x -= sx;
+        push[j].y -= sy;
+      }
+    }
+  }
+
+  for (let i = 0; i < measured.length; i++) {
+    const { e } = measured[i];
+    if (e.held()) continue;
+    let dx = push[i].x;
+    let dy = push[i].y;
+    const plen = Math.hypot(dx, dy);
+    if (plen > SEP_STEP) {
+      dx = (dx / plen) * SEP_STEP;
+      dy = (dy / plen) * SEP_STEP;
+    }
+    let nx = e.sepX.get() + dx;
+    let ny = e.sepY.get() + dy;
+    if (!rawOverlap[i] && dx === 0 && dy === 0) {
+      const mag = Math.hypot(nx, ny);
+      if (mag < 0.25) {
+        nx = 0;
+        ny = 0;
+      } else {
+        const decay = Math.min(SEP_DECAY, mag);
+        nx -= (nx / mag) * decay;
+        ny -= (ny / mag) * decay;
+      }
+    }
+    if (nx !== e.sepX.get()) e.sepX.set(nx);
+    if (ny !== e.sepY.get()) e.sepY.set(ny);
+  }
+
+  sepRaf = requestAnimationFrame(tickSeparation);
+}
+
+function registerSeparation(entry: SepEntry) {
+  sepEntries.add(entry);
+  if (!sepRaf) sepRaf = requestAnimationFrame(tickSeparation);
+}
+
+function unregisterSeparation(entry: SepEntry) {
+  sepEntries.delete(entry);
+  if (sepEntries.size === 0 && sepRaf) {
+    cancelAnimationFrame(sepRaf);
+    sepRaf = 0;
+  }
+}
+
 /**
  * Keeps the creature inside the stage by setting a one-frame correction.
  * Uses the raw (unclamped) box so the push does not accumulate over time.
@@ -246,13 +375,31 @@ export default function Taskie({
   // Ephemeral edge bounce; not saved. Keeps CSS wander from leaving the stage.
   const clampX = useMotionValue(0);
   const clampY = useMotionValue(0);
+  // Ephemeral overlap slide; not saved. Roam path is unchanged underneath.
+  const sepX = useMotionValue(0);
+  const sepY = useMotionValue(0);
+  const heldRef = useRef(false);
   const [dragging, setDragging] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [showBright, setShowBright] = useState(false);
   const [exiting, setExiting] = useState(false);
+  heldRef.current = dragging || exiting;
 
   // Free drag on the wall and outside; release-through-window still uses wall drag.
   const canDrag = !exiting;
+
+  useEffect(() => {
+    const el = bodyRef.current;
+    if (!el) return;
+    const entry: SepEntry = {
+      el,
+      sepX,
+      sepY,
+      held: () => heldRef.current,
+    };
+    registerSeparation(entry);
+    return () => unregisterSeparation(entry);
+  }, [sepX, sepY]);
 
   useEffect(() => {
     if (dragging || exiting) return;
@@ -307,8 +454,9 @@ export default function Taskie({
         onHover?.(null);
       }}
     >
-      {/* Clamp layer redirects at the stage edge; drag offsets stay on the body. */}
+      {/* Clamp stays on stage; sep slides overlaps apart. Drag offsets stay on the body. */}
       <motion.div className="taskie-clamp" style={{ x: clampX, y: clampY }}>
+        <motion.div className="taskie-sep" style={{ x: sepX, y: sepY }}>
         {/* Drag only from the circle (sprite) or the name box, not the empty frame. */}
         <motion.div
           ref={bodyRef}
@@ -325,8 +473,14 @@ export default function Taskie({
             onRemove(task.id);
           }}
           onDragStart={() => {
+            heldRef.current = true;
+            // Fold the nudges into the drag offset so the creature doesn't jump.
+            x.set(x.get() + clampX.get() + sepX.get());
+            y.set(y.get() + clampY.get() + sepY.get());
             clampX.set(0);
             clampY.set(0);
+            sepX.set(0);
+            sepY.set(0);
             setDragging(true);
           }}
           onDrag={() => {
@@ -403,6 +557,7 @@ export default function Taskie({
           >
             {task.name}
           </span>
+        </motion.div>
         </motion.div>
       </motion.div>
     </div>
