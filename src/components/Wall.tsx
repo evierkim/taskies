@@ -229,10 +229,10 @@ export default function Wall({
         className="pick-random"
         onClick={pickRandom}
         disabled={tasks.length === 0}
-        aria-label="Random select"
-        title="Random select"
+        aria-label="Pick one for me"
+        title="Pick one for me"
       >
-        Random select
+        Pick one for me
       </button>
     </div>
   );

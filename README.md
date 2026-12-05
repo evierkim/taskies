@@ -180,7 +180,7 @@ Build in this order:
 
 USER SHOULD DO THIS (go through this list if user gets really stuck)
 - Add three long-term or easy-to-postpone tasks by name only (not homework, not dated work).
-- Find a place to start. If they stall, invite them to try the Random select button.
+- Find a place to start. If they stall, invite them to try the Pick one for me button.
 - Let one creature out through the window.
 - Look outside and find the freed creature, then return to the wall.
 - Leave the other creatures on the wall. Facilitator presses M on one so moss appears if moss has not appeared yet. Ask how that looks and feels.

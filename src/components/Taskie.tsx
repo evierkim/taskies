@@ -271,7 +271,7 @@ function redirectInsideStage(
 /**
  * After a drop on UI, move the taskie just outside that control.
  * Picks a direction that stays on-stage so stage clamping cannot pull it back
- * under Random select (which was leaving the name behind the button).
+ * under Pick one for me (which was leaving the name behind the button).
  */
 function nudgeClearOfUi(
   body: HTMLElement,
