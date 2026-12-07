@@ -8,14 +8,18 @@ import {
   type MotionValue,
 } from "motion/react";
 import black from "../assets/taskie-black.png";
+import moss1 from "../assets/taskie-moss1.png";
+import moss2 from "../assets/taskie-moss2.png";
+import moss3 from "../assets/taskie-moss3.png";
 import green from "../assets/taskie-green.png";
 import pink from "../assets/taskie-pink.png";
 import type { PlaceOffset } from "../storage";
 import type { Task } from "../types";
-import Moss from "./Moss";
 
 // Color 2 has no drawing yet: green shifted by hue (see .color-2 in styles.css).
 const BRIGHT = [pink, green, green];
+// Wall body: bare soot, then the three moss drawings.
+const WALL = [black, moss1, moss2, moss3];
 
 type Props = {
   task: Task;
@@ -362,8 +366,7 @@ function nudgeClearOfUi(
 }
 
 // Thin shell. Each concern lives in its own wrapper/child so people can work
-// in parallel: wander (CSS on .taskie-wander), drag/release (wrap .taskie-body),
-// moss (<Moss />).
+// in parallel: wander (CSS on .taskie-wander), drag/release (wrap .taskie-body).
 export default function Taskie({
   task,
   offset,
@@ -582,7 +585,7 @@ export default function Taskie({
           >
             <img
               className={`taskie-img ${outside || showBright ? `color-${task.color}` : ""}`}
-              src={outside || showBright ? BRIGHT[task.color] : black}
+              src={outside || showBright ? BRIGHT[task.color] : WALL[task.moss]}
               alt=""
               draggable={false}
               onDragStart={(e) => e.preventDefault()}
@@ -593,7 +596,6 @@ export default function Taskie({
                 dragControls.start(e);
               }}
             />
-            <Moss stage={showBright ? 0 : task.moss} />
             {/* Same anchor as return-hint: tucked above the fluff. */}
             {spotlight && !dragging && (
               <div className="complete-popup" aria-live="polite">

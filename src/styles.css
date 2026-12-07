@@ -26,11 +26,17 @@ body { background: #000; display: grid; place-items: center; overflow: hidden; }
   background-repeat: no-repeat;
 }
 
-/* The closed window on background-closed.png. */
-/* Below slots so a wandering taskie over the glass stays grabable. */
+/* Below the creatures so a taskie on the glass can still be grabbed.
+   Hover uses the pointer position, so the frame still opens underneath them. */
 .window-hit {
-  position: absolute; left: 38.5%; top: 33%; width: 18%; height: 24%;
-  background: none; border: 0; cursor: pointer;
+  position: absolute;
+  left: 34.5%;
+  top: 31%;
+  width: 26%;
+  height: 28%;
+  background: none;
+  border: 0;
+  cursor: pointer;
   z-index: 2;
 }
 .window-label {
@@ -43,7 +49,7 @@ body { background: #000; display: grid; place-items: center; overflow: hidden; }
 }
 
 /* Positions. Creatures wander slowly via .taskie-wander. */
-.slot { position: absolute; width: 11%; transform: translate(-50%, -100%); z-index: 5; }
+.slot { position: absolute; width: 14%; transform: translate(-50%, -100%); z-index: 5; pointer-events: none; }
 /* Keep resting spots below the name field / buttons. */
 .slot-0 { left: 16%; top: 90%; }
 .slot-1 { left: 28%; top: 95%; }
@@ -107,9 +113,6 @@ body { background: #000; display: grid; place-items: center; overflow: hidden; }
 /* Wall soot art sits high in the frame; bright outdoor art already fills it. */
 .taskie-sprite:not(.outside) .taskie-img {
   transform: translate(5%, 7%);
-}
-.taskie-sprite .moss {
-  z-index: 2;
 }
 .taskie-sprite.spotlight-glow::before {
   content: "";
@@ -393,17 +396,6 @@ body { background: #000; display: grid; place-items: center; overflow: hidden; }
 .remove-confirm button:focus-visible {
   outline: 3px solid #ffe08a;
   outline-offset: 2px;
-}
-
-/* Stand-in moss. TODO: replace with drawings. Name stays above (z-index). */
-.moss { position: absolute; inset: 0; z-index: 1; border-radius: 50%; pointer-events: none; }
-.moss-1 { background: radial-gradient(circle at 30% 30%, #5a7d3a 0 4%, transparent 5%); }
-.moss-2 { background: radial-gradient(circle at 35% 35%, #5a7d3a 0 15%, transparent 16%), radial-gradient(circle at 70% 60%, #5a7d3a 0 12%, transparent 13%); }
-/* Leave the lower band clear so the name stays readable under a thick coat. */
-.moss-3 {
-  background: #5a7d3a99;
-  bottom: 22%;
-  border-radius: 50% 50% 40% 40%;
 }
 
 /* 47.5% matches the window center (same as add-plus / welcome). */

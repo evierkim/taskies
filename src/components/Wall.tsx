@@ -49,6 +49,24 @@ export default function Wall({
   const canAdd = name.trim().length > 0;
   const windowOpen = windowHovered || nearWindow;
 
+  // Hover is based on the pointer's position, not which element is on top,
+  // so a taskie sitting on the glass cannot block the window from opening.
+  useEffect(() => {
+    function overWindow(e: PointerEvent) {
+      const win = stageRef.current?.querySelector(".window-hit");
+      if (!(win instanceof HTMLElement)) return;
+      const b = win.getBoundingClientRect();
+      const inside =
+        e.clientX >= b.left &&
+        e.clientX <= b.right &&
+        e.clientY >= b.top &&
+        e.clientY <= b.bottom;
+      setWindowHovered((cur) => (cur === inside ? cur : inside));
+    }
+    window.addEventListener("pointermove", overWindow);
+    return () => window.removeEventListener("pointermove", overWindow);
+  }, []);
+
   useEffect(() => {
     if (!adding) return;
     nameBoxRef.current?.focus();
@@ -165,8 +183,6 @@ export default function Wall({
       <button
         className="window-hit"
         onClick={onLook}
-        onPointerEnter={() => setWindowHovered(true)}
-        onPointerLeave={() => setWindowHovered(false)}
         aria-label="View Outside"
       >
         {windowHovered && <span className="window-label">View Outside</span>}
