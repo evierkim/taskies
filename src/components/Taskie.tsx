@@ -35,6 +35,9 @@ type Props = {
   dragConstraintsRef?: RefObject<HTMLElement | null>;
   /** Fires only when near/far state changes for this creature. */
   onNearWindow?: (near: boolean) => void;
+  /** Scripted drag to the window, then release. */
+  guideToWindow?: boolean;
+  onGuided?: () => void;
 };
 
 function nearWindow(node: HTMLElement | null): boolean {
@@ -284,7 +287,7 @@ function nudgeClearOfUi(
 
   const stageBox = stage.getBoundingClientRect();
   const blockers = stage.querySelectorAll(
-    ".add, .add-plus, .pick-random, .help-button, .wall-hints, .outdoor-hints",
+    ".add, .add-plus, .pick-random, .done-release, .help-button, .wall-hints, .outdoor-hints",
   );
   const hit = hitBoxForTaskie(body);
   if (!hit) return;
@@ -295,11 +298,13 @@ function nudgeClearOfUi(
 
   for (const blocker of blockers) {
     const b = blocker.getBoundingClientRect();
-    const isRandom = blocker.classList.contains("pick-random");
+    const isCorner =
+      blocker.classList.contains("pick-random") ||
+      blocker.classList.contains("done-release");
     const isTopHints =
       blocker.classList.contains("wall-hints") ||
       blocker.classList.contains("outdoor-hints");
-    const gap = isRandom || isTopHints ? 12 : 6;
+    const gap = isCorner || isTopHints ? 12 : 6;
     const cur: HitBox = {
       left: hit.left + dx,
       right: hit.right + dx,
@@ -324,9 +329,14 @@ function nudgeClearOfUi(
       };
       const dist = Math.abs(opt.dx) + Math.abs(opt.dy);
       let weight = dist;
-      if (isRandom) {
-        // Keep clear of the corner: prefer right, then up.
+      if (blocker.classList.contains("pick-random")) {
+        // Bottom left: prefer right, then up.
         if (opt.dx > 0) weight *= 0.7;
+        else if (opt.dy < 0) weight *= 0.85;
+        else weight *= 1.4;
+      } else if (blocker.classList.contains("done-release")) {
+        // Bottom right: prefer left, then up.
+        if (opt.dx < 0) weight *= 0.7;
         else if (opt.dy < 0) weight *= 0.85;
         else weight *= 1.4;
       } else if (isTopHints) {
@@ -366,6 +376,8 @@ export default function Taskie({
   newborn,
   dragConstraintsRef,
   onNearWindow,
+  guideToWindow,
+  onGuided,
 }: Props) {
   const outside = task.place === "outside";
   const bodyRef = useRef<HTMLDivElement>(null);
@@ -385,13 +397,12 @@ export default function Taskie({
   const [showBright, setShowBright] = useState(false);
   const [exiting, setExiting] = useState(false);
   const [confirmingRemove, setConfirmingRemove] = useState(false);
-  const [confirmingFinish, setConfirmingFinish] = useState(false);
+  const [guiding, setGuiding] = useState(false);
   const removeTitleId = useId();
-  const finishTitleId = useId();
-  heldRef.current = dragging || exiting;
+  heldRef.current = dragging || exiting || guiding;
 
   // Free drag on the wall and outside; release-through-window still uses wall drag.
-  const canDrag = !exiting;
+  const canDrag = !exiting && !guiding;
 
   useEffect(() => {
     const el = bodyRef.current;
@@ -416,43 +427,59 @@ export default function Taskie({
   }, [confirmingRemove]);
 
   useEffect(() => {
-    if (!hovered || outside || !onRelease || dragging || exiting || confirmingFinish) return;
-    function onKey(e: KeyboardEvent) {
-      if (e.key.toLowerCase() !== "f" || e.repeat) return;
-      const target = e.target;
-      if (
-        target instanceof HTMLInputElement ||
-        target instanceof HTMLTextAreaElement
-      ) {
-        return;
+    if (!guideToWindow || outside || !onRelease) return;
+    let cancelled = false;
+    setGuiding(true);
+    heldRef.current = true;
+    bodyRef.current?.closest(".taskie-wander")?.classList.add("guiding");
+    setConfirmingRemove(false);
+    x.set(x.get() + clampX.get() + sepX.get());
+    y.set(y.get() + clampY.get() + sepY.get());
+    clampX.set(0);
+    clampY.set(0);
+    sepX.set(0);
+    sepY.set(0);
+
+    const run = async () => {
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      if (cancelled) return;
+      const body = bodyRef.current;
+      const win = body?.closest(".stage")?.querySelector(".window-hit");
+      if (body && win) {
+        const from = body.getBoundingClientRect();
+        const to = win.getBoundingClientRect();
+        const dx = to.left + to.width / 2 - (from.left + from.width / 2);
+        const dy = to.top + to.height / 2 - (from.top + from.height / 2);
+        await Promise.all([
+          animate(x, x.get() + dx, { duration: 0.9, ease: "easeInOut" }),
+          animate(y, y.get() + dy, { duration: 0.9, ease: "easeInOut" }),
+        ]);
       }
-      e.preventDefault();
-      setConfirmingRemove(false);
-      setConfirmingFinish(true);
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [hovered, outside, onRelease, dragging, exiting, confirmingFinish]);
+      if (cancelled) return;
+      await finishThroughWindow();
+      onGuided?.();
+    };
+    void run();
+    return () => {
+      cancelled = true;
+    };
+    // Run once when this taskie is chosen.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [guideToWindow]);
 
   useEffect(() => {
-    if (!confirmingFinish) return;
-    function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") setConfirmingFinish(false);
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [confirmingFinish]);
-
-  useEffect(() => {
-    if (dragging || exiting) return;
+    if (dragging || exiting || guiding) return;
     let raf = 0;
     const tick = () => {
-      if (bodyRef.current) redirectInsideStage(bodyRef.current, clampX, clampY);
+      const body = bodyRef.current;
+      if (body && !body.closest(".taskie-wander")?.classList.contains("guiding")) {
+        redirectInsideStage(body, clampX, clampY);
+      }
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [dragging, exiting, clampX, clampY]);
+  }, [dragging, exiting, guiding, clampX, clampY]);
 
   function reportNear(near: boolean) {
     if (near === wasNear.current) return;
@@ -482,6 +509,7 @@ export default function Taskie({
       className={[
         "taskie-wander",
         dragging ? "dragging" : "",
+        guiding ? "guiding" : "",
         exiting ? "exiting" : "",
         spotlight ? "spotlight" : "",
         newborn ? "newborn" : "",
@@ -517,7 +545,6 @@ export default function Taskie({
           }}
           onDragStart={() => {
             setConfirmingRemove(false);
-            setConfirmingFinish(false);
             heldRef.current = true;
             // Fold the nudges into the drag offset so the creature doesn't jump.
             x.set(x.get() + clampX.get() + sepX.get());
@@ -633,44 +660,6 @@ export default function Taskie({
               <button
                 type="button"
                 onClick={() => setConfirmingRemove(false)}
-              >
-                Keep
-              </button>
-            </div>
-          </div>
-        </div>,
-        document.body,
-      )}
-    {confirmingFinish &&
-      createPortal(
-        <div
-          className="remove-confirm-backdrop"
-          onClick={() => setConfirmingFinish(false)}
-        >
-          <div
-            className="remove-confirm"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby={finishTitleId}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <p id={finishTitleId} className="remove-confirm-title">
-              Move this taskie outside?
-            </p>
-            <p className="remove-confirm-name">{task.name}</p>
-            <div className="remove-confirm-actions">
-              <button
-                type="button"
-                onClick={() => {
-                  setConfirmingFinish(false);
-                  void finishThroughWindow();
-                }}
-              >
-                Move outside
-              </button>
-              <button
-                type="button"
-                onClick={() => setConfirmingFinish(false)}
               >
                 Keep
               </button>

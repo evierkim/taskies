@@ -73,14 +73,16 @@ body { background: #000; display: grid; place-items: center; overflow: hidden; }
 .slot-7 .taskie-wander { animation-name: wander-7; animation-duration: 118s; animation-delay: -48s; }
 
 .taskie-wander.dragging,
-.taskie-wander.exiting {
+.taskie-wander.exiting,
+.taskie-wander.guiding {
   animation-play-state: paused;
   z-index: 5;
 }
 
 /* Lift the whole slot so a dragged taskie paints over every other taskie. */
 .slot:has(.dragging),
-.slot:has(.exiting) {
+.slot:has(.exiting),
+.slot:has(.guiding) {
   z-index: 20;
 }
 
@@ -487,7 +489,8 @@ body { background: #000; display: grid; place-items: center; overflow: hidden; }
   background: #2a221b; color: #eee; font-size: 1.25rem; cursor: pointer;
 }
 .add button:disabled,
-.pick-random:disabled {
+.pick-random:disabled,
+.done-release:disabled {
   opacity: 0.35;
   color: #7a7268;
   background: #1a1612;
@@ -508,6 +511,74 @@ body { background: #000; display: grid; place-items: center; overflow: hidden; }
 }
 .pick-random:hover:not(:disabled) {
   background: #3a2f26;
+}
+.done-release {
+  position: absolute;
+  right: 2%;
+  bottom: 3%;
+  z-index: 30;
+  min-height: 44px;
+  min-width: 5.5rem;
+  padding: 0.6rem 1rem;
+  border-radius: 6px;
+  border: 1px solid #5a4a3a;
+  background: #2a221b;
+  color: #f2ebe3;
+  font: 600 1rem/1.2 var(--name-font);
+  cursor: pointer;
+}
+.done-release:hover:not(:disabled) {
+  background: #3a2f26;
+}
+.done-list {
+  width: min(28rem, calc(100vw - 2rem));
+  text-align: left;
+}
+.done-list .remove-confirm-title {
+  margin-bottom: 1rem;
+}
+.done-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin: 0.25rem 0 1rem;
+  max-height: min(50vh, 18rem);
+  overflow: auto;
+}
+.done-list .done-choice,
+.done-list .done-cancel {
+  min-height: 44px;
+  padding: 0.55rem 0.9rem;
+  border-radius: 8px;
+  border: 1px solid #5a4a3a;
+  background: #1a1612;
+  color: #f2ebe3;
+  font: 600 1.125rem/1.3 var(--name-font);
+  cursor: pointer;
+  text-align: left;
+}
+.done-list .done-choice:hover,
+.done-list .done-cancel:hover {
+  background: #3a2f26;
+}
+.done-list .done-choice {
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+.done-list .done-cancel {
+  display: block;
+  width: 100%;
+  text-align: center;
+}
+.done-empty {
+  margin: 0 0 1rem;
+  font: 400 1.125rem/1.4 var(--name-font);
+}
+.done-list .done-choice:focus-visible,
+.done-list .done-cancel:focus-visible,
+.done-release:focus-visible {
+  outline: 3px solid #ffe08a;
+  outline-offset: 2px;
 }
 
 .welcome {

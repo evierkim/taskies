@@ -20,9 +20,9 @@ const WALL_STEPS: Step[] = [
   {
     selector: ".taskie-body",
     title: "A taskie",
-    body: "Drag it to the window when the task is done. Or hover it and press F, then confirm. Double-click, then confirm, to remove it.",
+    body: "Drag it to the window when the task is done. Or press Let one out and choose it from the list. Double-click, then confirm, to remove it.",
     emptyBody:
-      "A taskie is one task. Add one with the plus and it wanders on the wall. Drag it to the window when you're done, or hover it and press F, then confirm. Double-click, then confirm, to remove it.",
+      "A taskie is one task. Add one with the plus and it wanders on the wall. Drag it to the window when you're done, or press Let one out and choose it from the list. Double-click, then confirm, to remove it.",
   },
   {
     selector: ".window-hit",
@@ -33,6 +33,11 @@ const WALL_STEPS: Step[] = [
     selector: ".pick-random",
     title: "Pick one for me",
     body: "When you don't know where to start, this chooses a taskie for you.",
+  },
+  {
+    selector: ".done-release",
+    title: "Let one out",
+    body: "Press Let one out, then choose the finished task. That taskie moves to the window and goes outside.",
   },
 ];
 

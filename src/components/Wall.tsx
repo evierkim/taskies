@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import closedWall from "../assets/background-closed.png";
 import openWall from "../assets/background-open.png";
 import type { PlaceOffset } from "../storage";
@@ -38,6 +39,9 @@ export default function Wall({
   const [nearWindow, setNearWindow] = useState(false);
   const [spotlightId, setSpotlightId] = useState<string | null>(null);
   const [newbornId, setNewbornId] = useState<string | null>(null);
+  const [doneOpen, setDoneOpen] = useState(false);
+  const [guideId, setGuideId] = useState<string | null>(null);
+  const doneTitleId = useId();
   const nearIds = useRef(new Set<string>());
   const slotByIdRef = useRef<Record<string, number>>({});
   const stageRef = useRef<HTMLDivElement>(null);
@@ -49,6 +53,15 @@ export default function Wall({
     if (!adding) return;
     nameBoxRef.current?.focus();
   }, [adding]);
+
+  useEffect(() => {
+    if (!doneOpen) return;
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") setDoneOpen(false);
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [doneOpen]);
 
   // Stable unique ground slots: keep old ones when possible, fill the next free spot.
   const slotById: Record<string, number> = {};
@@ -172,6 +185,8 @@ export default function Wall({
             newborn={task.id === newbornId}
             dragConstraintsRef={stageRef}
             onNearWindow={(near) => handleNearWindow(task.id, near)}
+            guideToWindow={task.id === guideId}
+            onGuided={() => setGuideId(null)}
           />
         </div>
       ))}
@@ -243,6 +258,59 @@ export default function Wall({
       >
         Pick one for me
       </button>
+      <button
+        type="button"
+        className="done-release"
+        onClick={() => setDoneOpen(true)}
+        disabled={tasks.length === 0 || guideId !== null}
+        aria-label="Let one out"
+        title="Let one out"
+      >
+        Let one out
+      </button>
+      {doneOpen &&
+        createPortal(
+          <div className="remove-confirm-backdrop" onClick={() => setDoneOpen(false)}>
+            <div
+              className="remove-confirm done-list"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby={doneTitleId}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <p id={doneTitleId} className="remove-confirm-title">
+                Which one goes outside?
+              </p>
+              <div className="done-choices">
+                {tasks.length === 0 ? (
+                  <p className="done-empty">No taskies on the wall yet.</p>
+                ) : (
+                  tasks.map((task) => (
+                    <button
+                      key={task.id}
+                      type="button"
+                      className="done-choice"
+                      onClick={() => {
+                        setDoneOpen(false);
+                        setGuideId(task.id);
+                      }}
+                    >
+                      {task.name}
+                    </button>
+                  ))
+                )}
+              </div>
+              <button
+                type="button"
+                className="done-cancel"
+                onClick={() => setDoneOpen(false)}
+              >
+                Cancel
+              </button>
+            </div>
+          </div>,
+          document.body,
+        )}
     </div>
   );
 }
