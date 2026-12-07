@@ -29,7 +29,7 @@ Across all interviews:
 - Heavily test moss in usability studies to see if users feel guilt-tripped or generally stressed.
 - Color does not mean anything besides telling creatures apart.
 
-## What the app will do
+## What the app should do
 
 1. Add three easy-to-postpone tasks by name and see each one appear as a creature.
 2. Let one out by dragging it into the window, and see it change color as it goes.
@@ -102,8 +102,6 @@ Stand-in shapes are fine while the scene is being built. The usability sessions 
 
 ### Art
 
-TODO: Mirra upload her drawings to this repo.
-
 Match the data model already in `types.ts`:
 
 - One soot-dark Taskie with a place for a short name
@@ -111,9 +109,7 @@ Match the data model already in `types.ts`:
 - Three moss overlays that do not cover the name (`moss` `1`, `2`, `3`; `0` is no moss)
 - The wall, the closed window, the open window, and the outdoor landscape
 
-Keep the style simple enough for one person to finish.
-
-Put creature drawings in `art/taskies` and background drawings in `art/backgrounds`. The app reads copies from `src/assets` once a scene is using them.
+Creature drawings in `art/taskies` and background drawings in `art/backgrounds`. The app reads copies from `src/assets` once a scene is using them.
 
 ### Facilitator control
 
@@ -167,14 +163,6 @@ src/
 `npm install`, then `npm run dev` and open http://localhost:5173. `npm run build` type-checks and writes a static build into `dist/`.
 
 Turn drag momentum off. A creature should stop where it is dropped, so a release near the glass does not slide past the window.
-
-Build in this order:
-
-1. Wall, closed window, plus, name field, and a creature appearing on the sill.
-2. Slow wandering for the creatures that are off the sill.
-3. Drag, the window opening, the color shift, and the outdoor view with a way back.
-4. Moss overlays, the `M` key, and `localStorage`.
-5. Swap stand-in shapes for the finished drawings before usability sessions.
 
 ## What to ask participants to do in usability studies
 
