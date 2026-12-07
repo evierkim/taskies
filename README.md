@@ -61,8 +61,7 @@ If they get stuck, walk this list:
 
 Afterward:
 
-- Did the wall feel calm or empty with a handful of creatures?
-- Did naming without date, duration, importance, effort, or category feel less overwhelming?
+- Did the wall feel calm or empty with a handful of creatures? Did naming without date, duration, importance, effort, or category feel less overwhelming?
 - Did letting a creature out feel like enough of a reward to help them start?
 - Did moss feel like a nudge, like guilt, or like stress? If stress, would they turn something like that off?
 
