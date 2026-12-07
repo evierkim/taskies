@@ -52,7 +52,7 @@ export default function Outdoor({
       className="stage outdoor"
       style={{ backgroundImage: `url(${outside})` }}
     >
-      <HelpButton />
+      <HelpButton place="outside" />
       <div className="outdoor-hints">
         <p className="outdoor-hint">Welcome to the outside!</p>
         <p className="outdoor-hint-sub">Double-click a taskie and confirm to remove it</p>

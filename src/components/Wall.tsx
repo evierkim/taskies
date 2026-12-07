@@ -139,7 +139,7 @@ export default function Wall({
       className="stage"
       style={{ backgroundImage: `url(${windowOpen ? openWall : closedWall})` }}
     >
-      <HelpButton />
+      <HelpButton place="wall" />
 
       <div className="wall-hints">
         <p className="wall-hint">
