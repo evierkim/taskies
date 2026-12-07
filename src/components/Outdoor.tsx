@@ -2,6 +2,7 @@ import { useRef } from "react";
 import outside from "../assets/outside.png";
 import type { PlaceOffset } from "../storage";
 import type { Task } from "../types";
+import HelpButton from "./HelpButton";
 import Taskie from "./Taskie";
 
 type Props = {
@@ -51,6 +52,7 @@ export default function Outdoor({
       className="stage outdoor"
       style={{ backgroundImage: `url(${outside})` }}
     >
+      <HelpButton />
       <div className="outdoor-hints">
         <p className="outdoor-hint">Welcome to the outside!</p>
         <p className="outdoor-hint-sub">Double-click a taskie and confirm to remove it</p>

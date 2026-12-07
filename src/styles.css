@@ -572,6 +572,82 @@ body { background: #000; display: grid; place-items: center; overflow: hidden; }
   text-shadow: 0 1px 3px #000;
 }
 
+.help-button {
+  position: absolute;
+  right: 2%;
+  top: 3%;
+  z-index: 30;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid #5a4a3a;
+  background: #2a221bf2;
+  color: #fffef6;
+  font: 700 1.5rem/1 var(--name-font);
+  cursor: pointer;
+  box-shadow: 0 2px 8px #0006;
+}
+.help-button:hover {
+  background: #3a2f26;
+}
+.help-button:focus-visible {
+  outline: 3px solid #ffe08a;
+  outline-offset: 2px;
+}
+
+.tutorial-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: #0008;
+}
+.tutorial {
+  width: min(28rem, calc(100vw - 2rem));
+  padding: 1.5rem 1.5rem 1.25rem;
+  border-radius: 12px;
+  border: 1px solid #5a4a3a;
+  background: #2a221b;
+  color: #f2ebe3;
+  text-align: left;
+  box-shadow: 0 8px 28px #000a;
+}
+.tutorial-title {
+  margin: 0 0 0.85rem;
+  text-align: center;
+  font: 700 1.5rem/1.3 var(--name-font);
+}
+.tutorial-steps {
+  margin: 0 0 1.25rem;
+  padding-left: 1.4rem;
+  font: 400 1.125rem/1.45 var(--name-font);
+}
+.tutorial-steps li + li {
+  margin-top: 0.55rem;
+}
+.tutorial-close {
+  display: block;
+  margin: 0 auto;
+  min-width: 7rem;
+  min-height: 44px;
+  padding: 0.6rem 1.25rem;
+  border-radius: 8px;
+  border: 1px solid #5a4a3a;
+  background: #1a1612;
+  color: #f2ebe3;
+  font: 600 1.125rem/1.2 var(--name-font);
+  cursor: pointer;
+}
+.tutorial-close:hover {
+  background: #3a2f26;
+}
+.tutorial-close:focus-visible {
+  outline: 3px solid #ffe08a;
+  outline-offset: 2px;
+}
+
 .latch {
   position: absolute; left: 2%; top: 3%;
   min-height: 44px;

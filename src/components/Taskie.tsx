@@ -284,7 +284,7 @@ function nudgeClearOfUi(
 
   const stageBox = stage.getBoundingClientRect();
   const blockers = stage.querySelectorAll(
-    ".add, .add-plus, .pick-random, .wall-hints, .outdoor-hints",
+    ".add, .add-plus, .pick-random, .help-button, .wall-hints, .outdoor-hints",
   );
   const hit = hitBoxForTaskie(body);
   if (!hit) return;

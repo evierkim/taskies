@@ -3,6 +3,7 @@ import closedWall from "../assets/background-closed.png";
 import openWall from "../assets/background-open.png";
 import type { PlaceOffset } from "../storage";
 import type { Task } from "../types";
+import HelpButton from "./HelpButton";
 import Taskie from "./Taskie";
 
 type Props = {
@@ -138,6 +139,8 @@ export default function Wall({
       className="stage"
       style={{ backgroundImage: `url(${windowOpen ? openWall : closedWall})` }}
     >
+      <HelpButton />
+
       <div className="wall-hints">
         <p className="wall-hint">
           Drag a taskie to the window when you have completed its task!
