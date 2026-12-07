@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 
 const STEPS = [
   "Press the plus at the bottom to add a task by name.",
-  "Drag a taskie to the window when you finish its task.",
+  "Drag a taskie to the window when you finish its task. Or hover it and press F, then confirm.",
   "Click the window to see finished taskies outside. View Wall brings you back.",
   "Pick one for me chooses a task when you don't know where to start.",
   "Double-click a taskie, then confirm, to remove it.",

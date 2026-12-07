@@ -385,8 +385,9 @@ export default function Taskie({
   const [showBright, setShowBright] = useState(false);
   const [exiting, setExiting] = useState(false);
   const [confirmingRemove, setConfirmingRemove] = useState(false);
-  const keepRef = useRef<HTMLButtonElement>(null);
+  const [confirmingFinish, setConfirmingFinish] = useState(false);
   const removeTitleId = useId();
+  const finishTitleId = useId();
   heldRef.current = dragging || exiting;
 
   // Free drag on the wall and outside; release-through-window still uses wall drag.
@@ -407,13 +408,40 @@ export default function Taskie({
 
   useEffect(() => {
     if (!confirmingRemove) return;
-    keepRef.current?.focus();
     function onKey(e: KeyboardEvent) {
       if (e.key === "Escape") setConfirmingRemove(false);
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [confirmingRemove]);
+
+  useEffect(() => {
+    if (!hovered || outside || !onRelease || dragging || exiting || confirmingFinish) return;
+    function onKey(e: KeyboardEvent) {
+      if (e.key.toLowerCase() !== "f" || e.repeat) return;
+      const target = e.target;
+      if (
+        target instanceof HTMLInputElement ||
+        target instanceof HTMLTextAreaElement
+      ) {
+        return;
+      }
+      e.preventDefault();
+      setConfirmingRemove(false);
+      setConfirmingFinish(true);
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [hovered, outside, onRelease, dragging, exiting, confirmingFinish]);
+
+  useEffect(() => {
+    if (!confirmingFinish) return;
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") setConfirmingFinish(false);
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [confirmingFinish]);
 
   useEffect(() => {
     if (dragging || exiting) return;
@@ -489,6 +517,7 @@ export default function Taskie({
           }}
           onDragStart={() => {
             setConfirmingRemove(false);
+            setConfirmingFinish(false);
             heldRef.current = true;
             // Fold the nudges into the drag offset so the creature doesn't jump.
             x.set(x.get() + clampX.get() + sepX.get());
@@ -602,9 +631,46 @@ export default function Taskie({
                 Remove
               </button>
               <button
-                ref={keepRef}
                 type="button"
                 onClick={() => setConfirmingRemove(false)}
+              >
+                Keep
+              </button>
+            </div>
+          </div>
+        </div>,
+        document.body,
+      )}
+    {confirmingFinish &&
+      createPortal(
+        <div
+          className="remove-confirm-backdrop"
+          onClick={() => setConfirmingFinish(false)}
+        >
+          <div
+            className="remove-confirm"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={finishTitleId}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <p id={finishTitleId} className="remove-confirm-title">
+              Move this taskie outside?
+            </p>
+            <p className="remove-confirm-name">{task.name}</p>
+            <div className="remove-confirm-actions">
+              <button
+                type="button"
+                onClick={() => {
+                  setConfirmingFinish(false);
+                  void finishThroughWindow();
+                }}
+              >
+                Move outside
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmingFinish(false)}
               >
                 Keep
               </button>
