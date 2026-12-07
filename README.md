@@ -1,6 +1,6 @@
 # Taskies
 
-A finished local prototype for long-term, easy-to-postpone tasks. Each task is a creature on a quiet wall. Letting it out through the window is how you mark it done.
+A local prototype for long-term, easy-to-postpone tasks. Each task is a creature on a quiet wall. Letting it out through the window is how you mark it done.
 
 ## What the app does
 
