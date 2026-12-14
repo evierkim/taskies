@@ -490,6 +490,17 @@ export default function Taskie({
     onNearWindow?.(near);
   }
 
+  // Fold the nudges into the drag offset so the creature doesn't jump. This has
+  // to run before dragControls.start: Motion records x/y before onDragStart.
+  function foldNudges() {
+    x.set(x.get() + clampX.get() + sepX.get());
+    y.set(y.get() + clampY.get() + sepY.get());
+    clampX.set(0);
+    clampY.set(0);
+    sepX.set(0);
+    sepY.set(0);
+  }
+
   async function finishThroughWindow() {
     if (exiting || !onRelease) return;
     setExiting(true);
@@ -549,13 +560,6 @@ export default function Taskie({
           onDragStart={() => {
             setConfirmingRemove(false);
             heldRef.current = true;
-            // Fold the nudges into the drag offset so the creature doesn't jump.
-            x.set(x.get() + clampX.get() + sepX.get());
-            y.set(y.get() + clampY.get() + sepY.get());
-            clampX.set(0);
-            clampY.set(0);
-            sepX.set(0);
-            sepY.set(0);
             setDragging(true);
           }}
           onDrag={() => {
@@ -593,6 +597,7 @@ export default function Taskie({
                 if (!canDrag || e.button !== 0) return;
                 // Brave/Chrome otherwise start a native image drag and cancel Motion.
                 e.preventDefault();
+                foldNudges();
                 dragControls.start(e);
               }}
             />
@@ -626,6 +631,7 @@ export default function Taskie({
             onPointerDown={(e) => {
               if (!canDrag || e.button !== 0) return;
               e.preventDefault();
+              foldNudges();
               dragControls.start(e);
             }}
           >
